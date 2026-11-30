@@ -75,6 +75,23 @@ aside h2{font-size:21px;font-weight:800;line-height:1.15;margin:2px 0 0}
 .cat{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;margin-top:14px}
 .fig{position:relative;min-height:320px;background:var(--panel);border-radius:6px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#isoFig{min-height:520px;overflow:hidden}
+#scene{position:absolute;inset:0}
+#iso:not([hidden]){display:block!important}
+.scenemsg{position:absolute;left:12px;top:12px;background:#fff;border:1px solid var(--line);border-radius:4px;padding:6px 10px;font-size:12.5px;color:var(--mute);z-index:2}
+.uselegend{position:absolute;left:10px;bottom:22px;display:flex;flex-wrap:wrap;gap:4px 12px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:4px;padding:6px 10px;font-size:12px;z-index:2;max-width:calc(100% - 20px)}
+.uselegend span{display:flex;gap:5px;align-items:center}.uselegend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.cathead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:700}
+.sub{font-size:14.5px;margin:12px 0 6px}
+.floors{display:grid;gap:4px;max-height:300px;overflow:auto}
+.floor{display:grid;grid-template-columns:88px minmax(0,1fr) 34px;gap:6px;align-items:center}
+.floor .fn{font-size:13px;display:flex;gap:6px;align-items:center}.floor .fn i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.floor select{font-size:14px;padding:4px 8px}
+.floor button{font:inherit;font-size:18px;line-height:1;border:1px solid var(--line);background:#fff;border-radius:4px;height:32px;cursor:pointer;color:var(--mute)}
+.floor button:disabled{opacity:.35;cursor:default}
+.row2{display:flex;gap:8px;margin:8px 0 12px;flex-wrap:wrap}
+.mixbar{display:flex;height:14px;border-radius:3px;overflow:hidden;gap:2px;margin:4px 0}
 .sl{display:grid;gap:2px;margin-bottom:10px}
 .sl label{display:flex;justify-content:space-between;font-size:13.5px;gap:8px}
 .sl b{white-space:nowrap}
@@ -110,7 +127,7 @@ footer{padding-block:16px 26px;font-size:12.5px;color:var(--mute)}
   <img alt="City of Mesa" src="data:image/png;base64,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">
   <div class="t">
     <h1>Redevelopment Area Explorer</h1>
-    <p>Blight screen and catalyst sites · interview demo prepared for the City of Mesa RFQu 2027040</p>
+    <p>Blight Screen And Catalyst Sites</p>
   </div>
   <div class="who" id="who"></div>
 </header>
@@ -118,23 +135,23 @@ footer{padding-block:16px 26px;font-size:12.5px;color:var(--mute)}
 
 <div class="bar pad">
   <label for="area">Area <select id="area"><option>Loading…</option></select></label>
-  <label>Click selects <span class="seg" id="selmode"><button data-v="parcel" aria-pressed="true">Parcel</button><button data-v="area" aria-pressed="false">Area</button></span></label>
-  <label>Color by <span class="seg" id="colmode"><button data-v="tier" aria-pressed="true">Tier</button><button data-v="P" aria-pressed="false">Physical</button><button data-v="C" aria-pressed="false">Comp plan</button><button data-v="S" aria-pressed="false">Service</button></span></label>
+  <label>Click Selects <span class="seg" id="selmode"><button data-v="parcel" aria-pressed="true">Parcel</button><button data-v="area" aria-pressed="false">Area</button></span></label>
+  <label>Color By <span class="seg" id="colmode"><button data-v="tier" aria-pressed="true">Tier</button><button data-v="P" aria-pressed="false">Physical</button><button data-v="C" aria-pressed="false">Comp Plan</button><button data-v="S" aria-pressed="false">Service</button></span></label>
   <label>Basemap <span class="seg" id="bmode"><button data-v="gray" aria-pressed="true">Light</button><button data-v="imagery" aria-pressed="false">Imagery</button><button data-v="streets" aria-pressed="false">Streets</button></span></label>
   <label for="find">Find <input type="search" id="find" placeholder="APN or address" list="findlist"><datalist id="findlist"></datalist></label>
-  <button class="btn ghost" id="drawerBtn" aria-expanded="false">Screen &amp; weights</button>
+  <button class="btn ghost" id="drawerBtn" aria-expanded="false">Screen &amp; Weights</button>
 </div>
 
 <div class="drawer pad" id="drawer" hidden>
   <div>
-    <h3>Score weights</h3>
-    <div class="sl"><label for="wP">Physical conditions <b id="wPv"></b></label><input type="range" id="wP" min="0" max="100" step="5" value="50"></div>
-    <div class="sl"><label for="wC">Comp plan fit <b id="wCv"></b></label><input type="range" id="wC" min="0" max="100" step="5" value="30"></div>
-    <div class="sl"><label for="wS">Public service signals <b id="wSv"></b></label><input type="range" id="wS" min="0" max="100" step="5" value="20"></div>
-    <button class="btn ghost" id="wReset">Reset to 50 / 30 / 20</button>
+    <h3>Score Weights</h3>
+    <div class="sl"><label for="wP">Physical Conditions <b id="wPv"></b></label><input type="range" id="wP" min="0" max="100" step="5" value="50"></div>
+    <div class="sl"><label for="wC">Comp Plan Fit <b id="wCv"></b></label><input type="range" id="wC" min="0" max="100" step="5" value="30"></div>
+    <div class="sl"><label for="wS">Public Service Signals <b id="wSv"></b></label><input type="range" id="wS" min="0" max="100" step="5" value="20"></div>
+    <button class="btn ghost" id="wReset">Reset To 50 / 30 / 20</button>
   </div>
   <div>
-    <h3>Screened out before scoring</h3>
+    <h3>Screened Out Before Scoring</h3>
     <div class="checks" id="screens"></div>
     <p class="note">Unchecking a rule brings that land back into the score. Counts are for the selected area.</p>
   </div>
@@ -147,9 +164,9 @@ footer{padding-block:16px 26px;font-size:12.5px;color:var(--mute)}
     <div class="tip" id="tip" hidden></div>
     <div class="toast" id="toast" hidden></div>
     <div class="overlay" id="gate" hidden><div class="card">
-      <h2 style="margin:0 0 6px">Sign in to load project layers</h2>
+      <h2 style="margin:0 0 6px">Sign In To Load Project Layers</h2>
       <p class="note" style="font-size:14px">The parcel and redevelopment area layers are shared with your ArcGIS Online organization. Sign in with your ArcGIS account to view them.</p>
-      <button class="btn" id="signin">Sign in with ArcGIS</button>
+      <button class="btn" id="signin">Sign In With ArcGIS</button>
       <p class="note" id="gateErr"></p>
     </div></div>
   </div>
@@ -157,14 +174,19 @@ footer{padding-block:16px 26px;font-size:12.5px;color:var(--mute)}
 </main>
 
 <section class="sec pad" id="catalyst">
-  <h2 id="catTitle">Catalyst concept</h2>
-  <div class="note" id="catSub"></div>
+  <div class="cathead"><div><h2 id="catTitle">Catalyst Concept</h2><div class="note" id="catSub"></div></div>
+    <span class="seg" id="vmode"><button data-v="3d" aria-pressed="true">3D Map</button><button data-v="sketch" aria-pressed="false">Sketch</button></span></div>
   <div class="cat">
-    <div class="fig" id="isoFig"><svg id="iso" aria-label="Before and after massing sketch"></svg></div>
+    <div class="fig" id="isoFig"><div id="scene"></div><svg id="iso" hidden aria-label="Before and after massing sketch"></svg><div class="scenemsg" id="sceneMsg" hidden></div>
+      <div class="uselegend" id="useLegend"></div></div>
     <div>
-      <div class="sl"><label for="dens">Housing density <b id="densV"></b></label><input type="range" id="dens" min="15" max="80" step="5" value="40"></div>
-      <div class="sl"><label for="com">Ground-floor commercial <b id="comV"></b></label><input type="range" id="com" min="0" max="20000" step="1000" value="8000"></div>
-      <div class="sl"><label for="open">Open space / plaza <b id="openV"></b></label><input type="range" id="open" min="0" max="35" step="5" value="15"></div>
+      <label class="fl" for="flu">Future Land Use Prototype <select id="flu"></select></label>
+      <div class="note" id="fluNote"></div>
+      <h3 class="sub">Floor Stack</h3>
+      <div class="floors" id="floors"></div>
+      <div class="row2"><button class="btn ghost" id="addFloor">Add Floor</button><button class="btn ghost" id="resetProto">Reset To Prototype</button></div>
+      <div class="sl"><label for="open">Open Space / Park <b id="openV"></b></label><input type="range" id="open" min="0" max="70" step="5" value="15"></div>
+      <div class="mix" id="mix"></div>
       <div class="outs" id="outs"></div>
       <div class="note" id="assump"></div>
     </div>
@@ -172,18 +194,18 @@ footer{padding-block:16px 26px;font-size:12.5px;color:var(--mute)}
 </section>
 
 <section class="sec pad">
-  <h2 id="rankTitle">Top-scoring parcels</h2>
+  <h2 id="rankTitle">Top-Scoring Parcels</h2>
   <div class="note">Scored land only, ranked within the selected area. Click a row to find it on the map.</div>
-  <div class="scroll"><table><thead><tr><th>Rank</th><th>APN</th><th>Address</th><th>Existing use</th><th class="n">Acres</th><th class="n">Built</th><th class="n">Physical</th><th class="n">Plan</th><th class="n">Service</th><th class="n">Score</th><th>Tier</th></tr></thead><tbody id="rank"></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>Rank</th><th>APN</th><th>Address</th><th>Existing Use</th><th class="n">Acres</th><th class="n">Built</th><th class="n">Physical</th><th class="n">Plan</th><th class="n">Service</th><th class="n">Score</th><th>Tier</th></tr></thead><tbody id="rank"></tbody></table></div>
 </section>
 
 <section class="sec pad">
-  <h2>How the tool fits the process</h2>
+  <h2>How The Tool Fits The Process</h2>
   <div class="steps">
     <div><b>1 · Screen</b><p>Assessor, Mesa 2050 and City service data score every parcel that could realistically change.</p></div>
-    <div><b>2 · Verify in the field</b><p>Field Maps photos and condition ratings confirm flagged sites and build the statutory record.</p></div>
-    <div><b>3 · Refine boundaries</b><p>Compare existing areas, screened-out land and new candidates to recommend RDA boundaries.</p></div>
-    <div><b>4 · Test catalysts</b><p>Sketch what a Focus site could become: households, space and property tax.</p></div>
+    <div><b>2 · Verify In The Field</b><p>Field Maps photos and condition ratings confirm flagged sites and build the statutory record.</p></div>
+    <div><b>3 · Refine Boundaries</b><p>Compare existing areas, screened-out land and new candidates to recommend RDA boundaries.</p></div>
+    <div><b>4 · Test Catalysts</b><p>Sketch what a Focus site could become: households, space and property tax.</p></div>
   </div>
 </section>
 
@@ -191,6 +213,7 @@ footer{padding-block:16px 26px;font-size:12.5px;color:var(--mute)}
 
 <script type="module">
 import EsriMap from "https://js.arcgis.com/4.34/@arcgis/core/Map.js";
+import SceneView from "https://js.arcgis.com/4.34/@arcgis/core/views/SceneView.js";
 import MapView from "https://js.arcgis.com/4.34/@arcgis/core/views/MapView.js";
 import FeatureLayer from "https://js.arcgis.com/4.34/@arcgis/core/layers/FeatureLayer.js";
 import GraphicsLayer from "https://js.arcgis.com/4.34/@arcgis/core/layers/GraphicsLayer.js";
@@ -226,14 +249,13 @@ const toast=(t,ms=2500)=>{const e=$("toast");e.textContent=t;e.hidden=!t;if(t&&m
 // ---------- scoring ----------
 const PT_SUPPORT={"Downtown":1,"Urban Center":1,"Regional Center":.9,"Neighborhood Center":.85,"Urban Residential":.75,"Mixed Residential":.7,"Local Employment Center":.6,"Regional Employment Center":.6,"Industrial":.4};
 const SCREENS=[
- {id:"sf",label:"Single-family zoning or homes",test:a=>/^RS/i.test(a.zoning||"")||/^SFR|SINGLE FAMILY/i.test(a.use||"")},
- {id:"res",label:"Rural or Traditional Residential",test:a=>/Rural Residential|Traditional Residential/i.test(a.pt||"")},
- {id:"park",label:"Parks and open space",test:a=>/Parks/i.test(a.pt||"")||/OPEN SPACE/i.test(a.use||"")},
- {id:"mhp",label:"Mobile home parks",test:a=>/MOBILE HOME PARK|MH PARK/i.test(a.use||"")},
- {id:"conserve",label:"Conserve growth strategy",test:a=>/Conserve/i.test(a.growth||"")},
- {id:"condo",label:"Condo and townhome units",test:a=>/CONDO|^TH |TOWNHOUSE/i.test(a.use||"")},
- {id:"inst",label:"Public institutions and utilities",test:a=>/SCHOOL|HOSPITAL|MUNICIPAL MISC|MUNICIPAL RESIDENTIAL|TAX EXEMPT|PROP TAX EX|EXEMPT ASSOCIATED|COMMUNITY SRVC/i.test(a.use||"")},
- {id:"remnant",label:"Roadways, remnants, no assessor data",test:a=>!a.use||/PRIVATE RDWY|ORPHAN/i.test(a.use)}
+ {id:"sf",label:"Single-Family Zoning Or Homes",test:a=>/^RS/i.test(a.zoning||"")||/^SFR|SINGLE FAMILY/i.test(a.use||"")},
+ {id:"res",label:"Rural Or Traditional Residential",test:a=>/Rural Residential|Traditional Residential/i.test(a.pt||"")},
+ {id:"park",label:"Parks And Open Space",test:a=>/Parks/i.test(a.pt||"")||/OPEN SPACE/i.test(a.use||"")},
+ {id:"conserve",label:"Conserve Growth Strategy",test:a=>/Conserve/i.test(a.growth||"")},
+ {id:"condo",label:"Condo And Townhome Units",test:a=>/CONDO|^TH |TOWNHOUSE/i.test(a.use||"")},
+ {id:"inst",label:"Public Institutions And Utilities",test:a=>/SCHOOL|HOSPITAL|MUNICIPAL MISC|MUNICIPAL RESIDENTIAL|TAX EXEMPT|PROP TAX EX|EXEMPT ASSOCIATED|COMMUNITY SRVC/i.test(a.use||"")},
+ {id:"remnant",label:"Roadways, Remnants, No Assessor Data",test:a=>!a.use||/PRIVATE RDWY|ORPHAN/i.test(a.use)}
 ];
 const S={records:[],scored:[],areas:[],area:null,sel:null,selA:null,selmode:"parcel",col:"tier",screens:Object.fromEntries(SCREENS.map(s=>[s.id,true])),W:{P:50,C:30,S:20}};
 function hashRand(str,salt){let h=2166136261^salt;for(const c of String(str)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return((h>>>0)%10007)/10007}
@@ -272,7 +294,7 @@ view.ui.move("zoom","top-right");
 const rdaGL=new GraphicsLayer({title:"Redevelopment areas"});
 let scoredLayer=null,contextLayer=null,hl=null;
 const TC={Focus:"#aa272f",Emerging:"#ca7700",Stable:"#b8bcbd",Protect:"#7f7a00"};
-const TH=[["P","Physical conditions","wP","--phys","#2a6ebb"],["C","Comp plan fit","wC","--plan","#8a8400"],["S","Public service signals","wS","--svc","#9b5f92"]];
+const TH=[["P","Physical Conditions","wP","--phys","#2a6ebb"],["C","Comp Plan Fit","wC","--plan","#8a8400"],["S","Public Service Signals","wS","--svc","#9b5f92"]];
 const hex2=(h,a)=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255,a]};
 const outline={color:[255,255,255,.7],width:.6};
 const hatch={type:"simple-fill",style:"backward-diagonal",color:hex2(TC.Protect,.6),outline:{color:hex2(TC.Protect,.6),width:.6}};
@@ -314,30 +336,30 @@ function donut(parts,score,size){const r=size/2-10,c=2*Math.PI*r,sw=16;let off=0
  for(const[k,val]of parts){const L=val/100*c,th=TH.find(t=>t[0]===k);if(L>.5)h+=`<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${th[4]}" stroke-width="${sw}" stroke-dasharray="${Math.max(0,L-2)} ${c}" stroke-dashoffset="${-off}" transform="rotate(-90 ${size/2} ${size/2})"><title>${th[1]}: ${val.toFixed(1)} pts</title></circle>`;off+=L}
  return h+`<text x="50%" y="${size/2+4}" text-anchor="middle" font-size="${size/4.2}" font-weight="800" fill="var(--ink)">${score.toFixed(0)}</text><text x="50%" y="${size/2+22}" text-anchor="middle" font-size="12" fill="var(--mute)">of 100</text></svg>`}
 const ind=(lab,val,frac,col)=>`<div class="ind"><span>${lab}</span><span class="v">${val}</span><div class="mini"><i style="width:${Math.round(frac*100)}%;background:${col}"></i></div></div>`;
-const tierTag=t=>`<span class="tier" style="background:${TC[t]};${t==="Stable"?"color:#252c26":""}">${t==="Protect"?"Protect · screened out":t}</span>`;
+const tierTag=t=>`<span class="tier" style="background:${TC[t]};${t==="Stable"?"color:#252c26":""}">${t==="Protect"?"Protect · Screened Out":t}</span>`;
 const centroid=a=>{const r=a.geom.rings[0];let x=0,y=0;for(const p of r){x+=p[0];y+=p[1]}return[x/r.length,y/r.length]};
 function parcelDetail(a){const[lon,lat]=centroid(a);
  let h=`<div><div class="kick">APN ${esc(a.apn)} · ${esc(S.area?.name||"")}</div><h2>${esc(a.addr)}</h2><div class="note">${esc(title(a.use||"Unknown use"))} · ${a.acres.toFixed(2)} ac</div></div>`;
- const links=`<div class="links"><a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat.toFixed(6)},${lon.toFixed(6)}" target="_blank" rel="noopener">Street View</a><a href="https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lon.toFixed(6)}" target="_blank" rel="noopener">Google Maps</a><a href="https://mcassessor.maricopa.gov/mcs/?q=${encodeURIComponent(a.apn)}&mod=pd" target="_blank" rel="noopener">Assessor record</a></div>`;
- const facts=`<dl class="facts"><dt>Land value</dt><dd>${a.land!=null?money(a.land):"n/a"}</dd><dt>Improvements</dt><dd>${a.impr!=null?money(a.impr):"n/a"}${a.ilr!=null?` · ratio ${a.ilr.toFixed(2)}`:""}</dd><dt>Built</dt><dd>${a.year||"No building on record"}</dd><dt>Zoning</dt><dd>${esc(a.zoning||"n/a")}</dd><dt>Ownership</dt><dd>${a.public?"Public / tax-exempt":"Private"}</dd></dl>`;
+ const links=`<div class="links"><a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat.toFixed(6)},${lon.toFixed(6)}" target="_blank" rel="noopener">Street View</a><a href="https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lon.toFixed(6)}" target="_blank" rel="noopener">Google Maps</a><a href="https://mcassessor.maricopa.gov/mcs/?q=${encodeURIComponent(a.apn)}&mod=pd" target="_blank" rel="noopener">Assessor Record</a></div>`;
+ const facts=`<dl class="facts"><dt>Land Value</dt><dd>${a.land!=null?money(a.land):"n/a"}</dd><dt>Improvements</dt><dd>${a.impr!=null?money(a.impr):"n/a"}${a.ilr!=null?` · ratio ${a.ilr.toFixed(2)}`:""}</dd><dt>Built</dt><dd>${a.year||"No building on record"}</dd><dt>Zoning</dt><dd>${esc(a.zoning||"n/a")}</dd><dt>Ownership</dt><dd>${a.public?"Public / Tax-Exempt":"Private"}</dd></dl>`;
  if(a.excl)return h+`<div class="card">${tierTag("Protect")}<p style="margin:8px 0 0"><b>Screened out: ${esc(a.excl)}.</b></p><p class="note" style="margin:4px 0 0">Kept protected and not scored. Turn this rule off under Screen &amp; weights to score it anyway.</p></div>`+facts+links;
  const parts=TH.map(([k,,w])=>[k,a[k]*a[w]]);
  h+=`<div class="scorebox">${donut(parts,a.score,140)}<div>${tierTag(a.tier)}<p class="note" style="margin:8px 0 0">Ranks ${a.rank} of ${S.scored.length} scored parcels in this area.${a.public&&a.vacant?" Publicly owned vacant land: a strong catalyst candidate.":""}</p></div></div>`;
  const I=a.ind;
- h+=`<div class="theme"><h3>Physical conditions <span>${(a.P*a.wP).toFixed(1)} / ${a.wP.toFixed(0)}</span></h3>${ind("Area of Change",esc(a.aoc),I.aoc,TH[0][4])}${ind("Building age",a.year?"Built "+a.year:"No building",I.age,TH[0][4])}${ind("Improvement / land",a.vacant?"Vacant":a.ilr!=null?a.ilr.toFixed(2):"n/a",I.il,TH[0][4])}${ind("Lot size (fragmentation)",a.acres.toFixed(2)+" ac",I.fr,TH[0][4])}</div>`;
- h+=`<div class="theme"><h3>Comp plan fit <span>${(a.C*a.wC).toFixed(1)} / ${a.wC.toFixed(0)}</span></h3>${ind("Growth strategy",esc(a.growth||"n/a"),I.gr,TH[1][4])}${ind("Placetype",esc(a.pt||"n/a"),I.pt,TH[1][4])}</div>`;
- h+=`<div class="theme"><h3>Public service signals <span>${(a.S*a.wS).toFixed(1)} / ${a.wS.toFixed(0)}</span></h3>${ind("Code cases, 2 yrs",a.code+(a.sample?" (sample)":""),I.code,TH[2][4])}${ind("Property crime / acre",a.crime.toFixed(1)+(a.sample?" (sample)":""),I.crime,TH[2][4])}${a.sample?'<p class="note" style="margin:6px 0 0"><span class="chip warn">Sample values</span> City code and crime data not yet joined.</p>':""}</div>`;
+ h+=`<div class="theme"><h3>Physical Conditions <span>${(a.P*a.wP).toFixed(1)} / ${a.wP.toFixed(0)}</span></h3>${ind("Area Of Change",esc(a.aoc),I.aoc,TH[0][4])}${ind("Building Age",a.year?"Built "+a.year:"No building",I.age,TH[0][4])}${ind("Improvement / Land",a.vacant?"Vacant":a.ilr!=null?a.ilr.toFixed(2):"n/a",I.il,TH[0][4])}${ind("Lot Size (Fragmentation)",a.acres.toFixed(2)+" ac",I.fr,TH[0][4])}</div>`;
+ h+=`<div class="theme"><h3>Comp Plan Fit <span>${(a.C*a.wC).toFixed(1)} / ${a.wC.toFixed(0)}</span></h3>${ind("Growth Strategy",esc(a.growth||"n/a"),I.gr,TH[1][4])}${ind("Placetype",esc(a.pt||"n/a"),I.pt,TH[1][4])}</div>`;
+ h+=`<div class="theme"><h3>Public Service Signals <span>${(a.S*a.wS).toFixed(1)} / ${a.wS.toFixed(0)}</span></h3>${ind("Code Cases, 2 Yrs",a.code+(a.sample?" (sample)":""),I.code,TH[2][4])}${ind("Property Crime / Acre",a.crime.toFixed(1)+(a.sample?" (sample)":""),I.crime,TH[2][4])}${a.sample?'<p class="note" style="margin:6px 0 0"><span class="chip warn">Sample Values</span> City code and crime data not yet joined.</p>':""}</div>`;
  h+=`<div class="card"><b>Field Maps:</b> no site visit yet. <span class="note">Photos and a condition rating appear here once the field survey layer is connected.</span></div>`;
- return h+facts+links+`<button class="btn" id="goCat">Open catalyst concept</button>`}
+ return h+facts+links+`<button class="btn" id="goCat">Open Catalyst Concept</button>`}
 function areaDetail(A){const R=S.records,sc=S.scored,ac=sc.reduce((s,a)=>s+a.acres,0)||1,wav=k=>sc.reduce((s,a)=>s+a[k]*a.acres,0)/ac;
  const W0=sc[0]||{wP:50,wC:30,wS:20},parts=TH.map(([k,,w])=>[k,wav(k)*W0[w]]),score=parts.reduce((s,b)=>s+b[1],0),cnt=t=>R.filter(a=>a.tier===t).length;
  const pre=sc.filter(a=>a.year&&a.year<1980).length,low=sc.filter(a=>a.ilr!=null&&a.ilr<1).length,vac=sc.filter(a=>a.vacant),aocAc=R.filter(a=>/Redevelopment|Vacant/i.test(a.aoc)).reduce((s,a)=>s+a.acres,0),pubv=R.filter(a=>a.public&&a.vacant).reduce((s,a)=>s+a.acres,0),tot=R.reduce((s,a)=>s+a.acres,0);
- let h=`<div><div class="kick">Redevelopment area</div><h2>${esc(A.name)}</h2><div class="note">${fmt(R.length)} parcels · ${tot.toFixed(0)} parcel acres · ${sc.length} scored (${ac.toFixed(0)} ac)</div></div>`;
- h+=`<div class="scorebox">${donut(parts,score,140)}<div><b>Area score</b><p class="note" style="margin:4px 0 0">Average of scored parcels, weighted by acreage.</p></div></div>`;
- h+=`<div><b style="font-size:14.5px">Parcels by tier</b><div class="stack3">${["Focus","Emerging","Stable","Protect"].map(t=>cnt(t)?`<i title="${t}: ${cnt(t)}" style="flex:${cnt(t)};background:${TC[t]}"></i>`:"").join("")}</div><div class="note">Focus ${cnt("Focus")} · Emerging ${cnt("Emerging")} · Stable ${cnt("Stable")} · Protect ${cnt("Protect")}</div></div>`;
+ let h=`<div><div class="kick">Redevelopment Area</div><h2>${esc(A.name)}</h2><div class="note">${fmt(R.length)} parcels · ${tot.toFixed(0)} parcel acres · ${sc.length} scored (${ac.toFixed(0)} ac)</div></div>`;
+ h+=`<div class="scorebox">${donut(parts,score,140)}<div><b>Area Score</b><p class="note" style="margin:4px 0 0">Average of scored parcels, weighted by acreage.</p></div></div>`;
+ h+=`<div><b style="font-size:14.5px">Parcels By Tier</b><div class="stack3">${["Focus","Emerging","Stable","Protect"].map(t=>cnt(t)?`<i title="${t}: ${cnt(t)}" style="flex:${cnt(t)};background:${TC[t]}"></i>`:"").join("")}</div><div class="note">Focus ${cnt("Focus")} · Emerging ${cnt("Emerging")} · Stable ${cnt("Stable")} · Protect ${cnt("Protect")}</div></div>`;
  const n=sc.length||1;
- h+=`<div class="theme"><h3>Blight indicators in scored land</h3>${ind("Built before 1980",`${pre} of ${sc.length}`,pre/n,TH[0][4])}${ind("Improvement / land below 1.0",`${low} of ${sc.length}`,low/n,TH[0][4])}${ind("Vacant parcels",`${vac.length} (${vac.reduce((s,a)=>s+a.acres,0).toFixed(1)} ac)`,vac.length/n,TH[0][4])}${ind("Areas of Change land",`${aocAc.toFixed(1)} ac`,aocAc/(tot||1),TH[1][4])}${ind("Publicly owned vacant land",`${pubv.toFixed(1)} ac`,pubv/(tot||1),"#252c26")}</div>`;
- h+=`<div><b style="font-size:14.5px">Top parcels</b><div class="list" style="margin-top:6px">${sc.slice(0,4).map(a=>`<button data-oid="${a.oid}"><span>${esc(a.addr)} · ${esc(title(a.use||""))}</span><b>${a.score.toFixed(0)}</b></button>`).join("")}</div></div>`;
+ h+=`<div class="theme"><h3>Blight Indicators In Scored Land</h3>${ind("Built Before 1980",`${pre} of ${sc.length}`,pre/n,TH[0][4])}${ind("Improvement / Land Below 1.0",`${low} of ${sc.length}`,low/n,TH[0][4])}${ind("Vacant Parcels",`${vac.length} (${vac.reduce((s,a)=>s+a.acres,0).toFixed(1)} ac)`,vac.length/n,TH[0][4])}${ind("Areas Of Change Land",`${aocAc.toFixed(1)} ac`,aocAc/(tot||1),TH[1][4])}${ind("Publicly Owned Vacant Land",`${pubv.toFixed(1)} ac`,pubv/(tot||1),"#252c26")}</div>`;
+ h+=`<div><b style="font-size:14.5px">Top Parcels</b><div class="list" style="margin-top:6px">${sc.slice(0,4).map(a=>`<button data-oid="${a.oid}"><span>${esc(a.addr)} · ${esc(title(a.use||""))}</span><b>${a.score.toFixed(0)}</b></button>`).join("")}</div></div>`;
  return h}
 function renderDetail(){const d=$("detail");d.innerHTML=S.sel?parcelDetail(S.sel):S.selA?areaDetail(S.selA):'<p class="note">Choose an area.</p>';
  d.querySelectorAll("[data-oid]").forEach(b=>b.onclick=()=>selectParcel(byOid(+b.dataset.oid),true));
@@ -348,11 +370,11 @@ function selectArea(A,zoom){S.selA=A;S.sel=null;renderDetail();highlight();catal
 
 // ---------- legend, ranking, screens ----------
 function legend(){let h="";
- if(S.col==="tier")h=["Focus","Emerging","Stable"].map(t=>`<div class="row"><span class="sw" style="background:${TC[t]};opacity:${t==="Stable"?.6:.85}"></span>${t==="Stable"?"Stable / other":t}</div>`).join("")+`<div class="row"><span class="sw" style="background:repeating-linear-gradient(135deg,${TC.Protect} 0 2px,#fff 2px 5px)"></span>Protect · screened out</div>`;
- else{const th=TH.find(t=>t[0]===S.col);h=`<div>${th[1]} score</div><div class="row">Low <span style="display:inline-block;width:110px;height:10px;border-radius:2px;background:linear-gradient(90deg,${th[4]}22,${th[4]})"></span> High</div>`}
- h+=`<div class="row x"><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#2a6ebb" stroke-dasharray="5 3" stroke-width="2"/></svg>Redevelopment area</div>`;
+ if(S.col==="tier")h=["Focus","Emerging","Stable"].map(t=>`<div class="row"><span class="sw" style="background:${TC[t]};opacity:${t==="Stable"?.6:.85}"></span>${t==="Stable"?"Stable / Other":t}</div>`).join("")+`<div class="row"><span class="sw" style="background:repeating-linear-gradient(135deg,${TC.Protect} 0 2px,#fff 2px 5px)"></span>Protect · Screened Out</div>`;
+ else{const th=TH.find(t=>t[0]===S.col);h=`<div>${th[1]} Score</div><div class="row">Low <span style="display:inline-block;width:110px;height:10px;border-radius:2px;background:linear-gradient(90deg,${th[4]}22,${th[4]})"></span> High</div>`}
+ h+=`<div class="row x"><svg width="22" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#2a6ebb" stroke-dasharray="5 3" stroke-width="2"/></svg>Redevelopment Area</div>`;
  $("legend").innerHTML=h}
-function rank(){const list=S.scored.slice(0,15);$("rankTitle").textContent=`Top-scoring parcels, ${S.area?.name||""}`;
+function rank(){const list=S.scored.slice(0,15);$("rankTitle").textContent=`Top-Scoring Parcels, ${S.area?.name||""}`;
  $("rank").innerHTML=list.map(a=>`<tr data-oid="${a.oid}" class="${S.sel===a?"on":""}"><td>${a.rank}</td><td>${esc(a.apn)}</td><td>${esc(a.addr)}</td><td>${esc(title(a.use||""))}</td><td class="n">${a.acres.toFixed(2)}</td><td class="n">${a.year||"–"}</td><td class="n">${(a.P*a.wP).toFixed(1)}</td><td class="n">${(a.C*a.wC).toFixed(1)}</td><td class="n">${(a.S*a.wS).toFixed(1)}</td><td class="n"><b>${a.score.toFixed(0)}</b></td><td>${tierTag(a.tier)}</td></tr>`).join("")||'<tr><td colspan="11" class="note">No scored parcels with the current screen.</td></tr>';
  $("rank").querySelectorAll("tr[data-oid]").forEach(r=>r.onclick=()=>{selectParcel(byOid(+r.dataset.oid),true);$("mapbox").scrollIntoView({behavior:"smooth",block:"center"})})}
 function screensUI(){$("screens").innerHTML=SCREENS.map(s=>{const n=S.records.filter(a=>s.test(a)).length;return`<label><input type="checkbox" data-s="${s.id}" ${S.screens[s.id]?"checked":""}> ${s.label}<span class="c">${n}</span></label>`}).join("");
@@ -361,36 +383,90 @@ function weightsUI(){for(const k of["P","C","S"]){$("w"+k+"v").textContent=S.W[k
 function rescore(){scoreAll();buildLayer();renderDetail();rank();catalyst();weightsUI();fillFind()}
 function fillFind(){$("findlist").innerHTML=S.records.slice(0,600).map(a=>`<option value="${esc(a.apn)} · ${esc(a.addr)}">`).join("")}
 
-// ---------- catalyst ----------
+// ---------- catalyst builder (all prototype numbers are sample assumptions) ----------
+const USES={"Residential":{c:"#f2b25c",m:3.2,sfJob:0,val:0,ratio:.10},"Retail":{c:"#e5616a",m:4.6,sfJob:450,val:240,ratio:.15},"Office":{c:"#9b6fd0",m:4.0,sfJob:300,val:280,ratio:.15},
+ "Flex / Industrial":{c:"#a3a6aa",m:7.0,sfJob:900,val:150,ratio:.15},"Civic":{c:"#4fb3a9",m:4.6,sfJob:1000,val:0,ratio:0}};
+const R="Residential";
+const FLU={
+ "Rural Residential":{homes:true,cov:.06,open:.4,unit:2600,floors:[R]},
+ "Traditional Residential":{homes:true,cov:.25,open:.15,unit:2200,floors:[R,R]},
+ "Mixed Residential":{homes:true,cov:.35,open:.15,unit:1300,floors:[R,R,R]},
+ "Urban Residential":{homes:true,cov:.45,open:.1,unit:1000,floors:[R,R,R,R]},
+ "Neighborhood Center":{homes:true,cov:.45,open:.15,unit:1000,floors:["Retail",R,R]},
+ "Urban Center":{homes:true,cov:.6,open:.1,unit:900,floors:["Retail","Office",R,R,R,R]},
+ "Regional Center":{homes:true,cov:.5,open:.1,unit:950,floors:["Retail","Retail","Office","Office",R,R]},
+ "Local Employment Center":{homes:false,cov:.45,open:.1,unit:1000,floors:["Flex / Industrial","Office"]},
+ "Regional Employment Center":{homes:false,cov:.4,open:.15,unit:1000,floors:["Retail","Office","Office","Office","Office"]},
+ "Industrial":{homes:false,cov:.5,open:.05,unit:1000,floors:["Flex / Industrial"]},
+ "Parks and Open Space":{homes:false,cov:.04,open:.85,unit:1000,floors:["Civic"]},
+ "Downtown":{homes:true,cov:.75,open:.05,unit:850,floors:["Retail","Office",R,R,R,R,R]}};
+const CC={pid:null,flu:"Mixed Residential",floors:[],open:.15};
+$("flu").innerHTML=Object.keys(FLU).map(k=>`<option>${k}</option>`).join("");
 const catP=()=>S.sel&&!S.sel.excl?S.sel:S.scored.find(a=>a.acres>=1)||S.scored[0];
+function loadProto(name){const F=FLU[name]||FLU["Mixed Residential"];CC.flu=FLU[name]?name:"Mixed Residential";CC.floors=F.floors.slice();CC.open=F.open;$("flu").value=CC.flu;$("open").value=Math.round(CC.open*100)}
+function calc(p){const F=FLU[CC.flu],lot=Math.max(p.acres,.1)*43560,fp=Math.min(F.cov,Math.max(.02,1-CC.open-.12)),fpsf=lot*fp,sf={};
+ for(const u of CC.floors)sf[u]=(sf[u]||0)+fpsf;const gfa=Object.values(sf).reduce((s,v)=>s+v,0),res=sf[R]||0,homes=Math.round(res*.85/F.unit);
+ let jobs=0,val=homes*260000,tax=homes*260000*USES[R].ratio*.098;
+ for(const[u,v]of Object.entries(sf))if(u!==R){jobs+=USES[u].sfJob?v/USES[u].sfJob:0;val+=v*USES[u].val;tax+=v*USES[u].val*USES[u].ratio*.098}
+ const before=((p.land||0)+(p.impr||0))*.15*.098,hm=CC.floors.reduce((s,u)=>s+USES[u].m,0);
+ return{lot,fp,fpsf,sf,gfa,far:gfa/lot,homes,dens:homes/Math.max(p.acres,.1),jobs:Math.round(jobs),val,tax,before,hm}}
+const protoDensity=n=>{const F=FLU[n];if(!F.homes)return 0;const fp=Math.min(F.cov,Math.max(.02,1-F.open-.12)),res=F.floors.filter(u=>u===R).length;return Math.round(43560*fp*res*.85/F.unit)};
+function floorsUI(){const F=FLU[CC.flu];
+ $("floors").innerHTML=CC.floors.map((u,i)=>({u,i})).reverse().map(({u,i})=>`<div class="floor"><span class="fn"><i style="background:${USES[u].c}"></i>Floor ${i+1}</span><select data-i="${i}" aria-label="Use For Floor ${i+1}">${Object.keys(USES).map(k=>`<option ${k===u?"selected":""} ${k===R&&!F.homes?"disabled":""}>${k}</option>`).join("")}</select><button data-x="${i}" aria-label="Remove Floor ${i+1}" ${CC.floors.length<2?"disabled":""}>×</button></div>`).join("");
+ $("floors").querySelectorAll("select").forEach(s=>s.onchange=()=>{CC.floors[+s.dataset.i]=s.value;catalyst()});
+ $("floors").querySelectorAll("button").forEach(b=>b.onclick=()=>{CC.floors.splice(+b.dataset.x,1);catalyst()})}
 function catalyst(){const p=catP();if(!p){$("catSub").textContent="No scored parcel selected.";return}
- const dens=+$("dens").value,com=+$("com").value,op=+$("open").value/100;
- $("densV").textContent=dens+" homes / acre";$("comV").textContent=fmt(com)+" sq ft per acre";$("openV").textContent=Math.round(op*100)+"% of site";
- const ac=Math.max(p.acres,.25),hh=Math.round(ac*(1-op)*dens),sf=Math.round(ac*com),stories=Math.max(2,Math.min(7,Math.round(dens/14)+(com>0?1:0)));
- const land=p.land||0,impr=p.impr||0,rate=.098,before=(land+impr)*.15*rate,afterV=hh*260000+sf*240+land,after=(hh*260000+land*(hh?.7:0))*.10*rate+(sf*240+land*(hh?.3:1))*.15*rate;
- $("catTitle").textContent=`Catalyst concept: ${title(p.use||"site")} to mixed-use infill`;
- $("catSub").textContent=`${p.addr} · APN ${p.apn} · ${p.acres.toFixed(2)} ac · ${p.tier}, score ${p.score.toFixed(0)}. A massing sketch for discussion, not a site plan.`;
- $("outs").innerHTML=[[fmt(hh),"new households"],[fmt(Math.round(hh*2.3)),"residents, about 2.3 per home"],[fmt(sf),"commercial sq ft"],[stories+" stories","typical height"],[money(afterV),"market value after"],[money(after-before)+"/yr","added property tax, illustrative"]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("");
- $("assump").textContent=`Today the parcel carries ${money(land+impr)} of full cash value, roughly ${money(before)}/yr in property tax. Rough assumptions: $260K value per home, $240 per commercial sq ft, assessment ratios of 10% residential rental and 15% commercial, combined levy near $9.80 per $100 assessed. Eco Northwest's fiscal model would replace these.`;
- iso(stories,op,com>0,hh>0)}
-function iso(stories,op,retail,res){const s=$("iso"),W=s.clientWidth,H=s.clientHeight;if(!W)return;const half=W>=560;
- const pw=half?W/2:W,ph=half?H:H/2,L=10,maxH=stories*.9+.5,sc=Math.min((pw-30)/(2*L*.866),(ph-50)/(L*.5*2+maxH));
+ if(CC.pid!==p.oid){CC.pid=p.oid;loadProto(p.pt)}
+ const F=FLU[CC.flu],m=calc(p);floorsUI();
+ $("openV").textContent=Math.round(CC.open*100)+"% Of Site";
+ $("fluNote").textContent=`${p.pt?`Parcel Future Land Use: ${p.pt}.`:""} ${F.homes?`Prototype density about ${protoDensity(CC.flu)} homes per acre.`:"Homes are not part of this placetype, so Residential floors are off."}`;
+ $("catTitle").textContent=`Catalyst Concept: ${CC.flu} Prototype`;
+ $("catSub").textContent=`${p.addr} · APN ${p.apn} · ${p.acres.toFixed(2)} ac · ${title(p.use||"")} · ${p.tier}, score ${p.score.toFixed(0)}. A massing study for discussion, not a site plan.`;
+ $("mix").innerHTML=`<div class="mixbar">${Object.entries(m.sf).map(([u,v])=>`<i title="${u}: ${fmt(v)} sq ft" style="flex:${v};background:${USES[u].c}"></i>`).join("")}</div><div class="note">${Object.entries(m.sf).map(([u,v])=>`${u} ${Math.round(v/m.gfa*100)}%`).join(" · ")}</div>`;
+ $("outs").innerHTML=[[m.far.toFixed(2),"FAR Added"],[fmt(m.homes),"Homes Added"],[fmt(m.jobs),"Jobs Added"],[m.homes?Math.round(m.dens)+" du/ac":"–","Density"],[fmt(m.gfa),"Floor Area (Sq Ft)"],[`${CC.floors.length} · ${Math.round(m.hm*3.28)} ft`,"Stories · Height"],[money(m.val),"Market Value After"],[money(m.tax-m.before)+"/yr","Property Tax Added"]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("");
+ $("assump").textContent=`Sample assumptions for discussion: each floor covers ${Math.round(m.fp*100)}% of the ${fmt(m.lot)} sq ft lot after open space and circulation; 85% of residential area is net livable; jobs at 1 per 450 sq ft retail, 300 office, 900 flex, 1,000 civic; $260K per home and $150 to $280 per commercial sq ft; assessment ratios of 10% residential and 15% commercial at about $9.80 per $100. Existing buildings are assumed cleared, so added figures are totals. Today the parcel pays roughly ${money(m.before)}/yr. No parking is modeled.`;
+ $("useLegend").innerHTML=Object.keys(USES).map(u=>`<span><i style="background:${USES[u].c}"></i>${u}</span>`).join("")+`<span><i style="background:#8cc866"></i>Open Space / Park</span>`;
+ if(S.vmode==="sketch"||S.sceneFail)iso(m);else scene3d(p,m)}
+$("flu").onchange=e=>{loadProto(e.target.value);catalyst()};
+$("addFloor").onclick=()=>{if(CC.floors.length>=15)return toast("15 floors is the limit for this sketch");const F=FLU[CC.flu],top=CC.floors[CC.floors.length-1];CC.floors.push(top==="Retail"||top==="Civic"?(F.homes?R:"Office"):top);catalyst()};
+$("resetProto").onclick=()=>{loadProto(CC.flu);catalyst()};
+$("open").oninput=e=>{CC.open=+e.target.value/100;catalyst()};
+
+// 3D scene on the real parcel
+let scene=null,sceneGL=null,sceneCtx=null,lastCam=null;
+function ringOf(p){const rs=p.geom.rings;let best=rs[0],ba=0;for(const r of rs){let a=0;for(let i=0,j=r.length-1;i<r.length;j=i++)a+=(r[j][0]+r[i][0])*(r[j][1]-r[i][1]);if(Math.abs(a)>ba){ba=Math.abs(a);best=r}}return best}
+function scaled(ring,k){let x=0,y=0;const n=ring.length;for(const q of ring){x+=q[0];y+=q[1]}x/=n;y/=n;return ring.map(q=>[x+(q[0]-x)*k,y+(q[1]-y)*k])}
+async function scene3d(p,m){$("iso").setAttribute("hidden","");$("scene").hidden=false;
+ try{
+  if(!scene){sceneGL=new GraphicsLayer({elevationInfo:{mode:"relative-to-ground"}});sceneCtx=new GraphicsLayer({elevationInfo:{mode:"on-the-ground"}});
+   const bm=tileBM("imagery3d",[AGO+"World_Imagery/MapServer",AGO+"Reference/World_Transportation/MapServer"]);
+   scene=new SceneView({container:"scene",map:new EsriMap({basemap:bm,layers:[sceneCtx,sceneGL]}),spatialReference:{wkid:102100},viewingMode:"local",
+    camera:{position:{longitude:-111.838,latitude:33.436,z:600},tilt:60,heading:0},environment:{lighting:{type:"virtual"}},qualityProfile:"medium",popupEnabled:false});
+   scene.ui.move("zoom","top-right");await scene.when()}
+  sceneCtx.removeAll();sceneGL.removeAll();
+  for(const a of S.records)sceneCtx.add(new Graphic({geometry:a.geom,symbol:{type:"simple-fill",color:[0,0,0,0],outline:{color:[255,255,255,.55],width:.6}}}));
+  const ring=ringOf(p);
+  const park=new Graphic({geometry:{type:"polygon",rings:[ring],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:[140,200,102,.85],outline:{color:[255,255,255,1],width:2}}});sceneCtx.add(park);
+  const fr=scaled(ring,Math.sqrt(m.fp));let z=0;
+  CC.floors.forEach(u=>{const h=USES[u].m;sceneGL.add(new Graphic({geometry:{type:"polygon",hasZ:true,rings:[fr.map(q=>[q[0],q[1],z])],spatialReference:{wkid:4326}},
+   symbol:{type:"polygon-3d",symbolLayers:[{type:"extrude",size:h-.15,material:{color:USES[u].c},edges:{type:"solid",color:[40,40,40,.45],size:.8}}]}}));z+=h});
+  if(lastCam!==p.oid){lastCam=p.oid;await scene.goTo({target:[park,...sceneGL.graphics.toArray()],tilt:58,heading:30},{duration:900}).catch(()=>{});scene.goTo({zoom:scene.zoom-0.3},{duration:300}).catch(()=>{})}
+ }catch(err){console.error(err);S.sceneFail=true;$("sceneMsg").textContent="3D view isn't available on this device, so the sketch is shown instead.";$("sceneMsg").hidden=false;iso(m)}}
+
+function iso(m){$("scene").hidden=true;const s=$("iso");s.removeAttribute("hidden");const W=s.clientWidth,H=s.clientHeight;if(!W)return;const half=W>=560;
+ const stories=CC.floors.length,hm=m.hm/3.4,pw=half?W/2:W,ph=half?H:H/2,L=10,maxH=hm*.9+.5,sc=Math.min((pw-30)/(2*L*.866),(ph-60)/(L*.5*2+maxH));
+ const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(v=>Math.round(v*f));return`rgb(${c.join(",")})`};
  const panel=(ox,oy,after)=>{const P=(x,y,z)=>[ox+(x-y)*.866*sc,oy+(x+y)*.5*sc-z*sc];const poly=(pts,f,extra="")=>`<polygon points="${pts.map(q=>P(...q).join(",")).join(" ")}" fill="${f}" ${extra}/>`;
-  const box=(x,y,w,d,h,c)=>{let o=poly([[x,y+d,0],[x+w,y+d,0],[x+w,y+d,h],[x,y+d,h]],c[1])+poly([[x+w,y,0],[x+w,y+d,0],[x+w,y+d,h],[x+w,y,h]],c[2])+poly([[x,y,h],[x+w,y,h],[x+w,y+d,h],[x,y+d,h]],c[0]);
-   for(let z=.9;z<h-.2;z+=.9)o+=`<polyline points="${[P(x,y+d,z),P(x+w,y+d,z),P(x+w,y,z)].map(q=>q.join(",")).join(" ")}" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="1"/>`;return o};
-  const tree=(x,y)=>{const[a,b]=P(x,y,0);return`<ellipse cx="${a+sc*.3}" cy="${b+2}" rx="${sc*.45}" ry="${sc*.2}" fill="rgba(0,0,0,.15)"/><rect x="${a-1}" y="${b-sc*.6}" width="2" height="${sc*.6}" fill="#6b5a44"/><circle cx="${a}" cy="${b-sc*.85}" r="${sc*.45}" fill="#6f8f3a"/><circle cx="${a-sc*.12}" cy="${b-sc*.95}" r="${sc*.22}" fill="#8fae52"/>`};
+  const box=(x,y,w,d,z0,h,col)=>poly([[x,y+d,z0],[x+w,y+d,z0],[x+w,y+d,z0+h],[x,y+d,z0+h]],shade(col,.86),'stroke="rgba(0,0,0,.25)" stroke-width=".6"')+poly([[x+w,y,z0],[x+w,y+d,z0],[x+w,y+d,z0+h],[x+w,y,z0+h]],shade(col,.7),'stroke="rgba(0,0,0,.25)" stroke-width=".6"')+poly([[x,y,z0+h],[x+w,y,z0+h],[x+w,y+d,z0+h],[x,y+d,z0+h]],shade(col,1.08>1?1:1),'stroke="rgba(0,0,0,.2)" stroke-width=".6"');
+  const tree=(x,y)=>{const[a,b]=P(x,y,0);return`<rect x="${a-1}" y="${b-sc*.6}" width="2" height="${sc*.6}" fill="#6b5a44"/><circle cx="${a}" cy="${b-sc*.85}" r="${sc*.45}" fill="#6f9f3a"/>`};
   let o=poly([[0,0,0],[L,0,0],[L,L,0],[0,L,0]],after?"#d6d2c4":"#8d9196");
-  if(!after){for(let i=1;i<L;i+=1.1)o+=`<line x1="${P(i,1.5,0)[0]}" y1="${P(i,1.5,0)[1]}" x2="${P(i,4.2,0)[0]}" y2="${P(i,4.2,0)[1]}" stroke="#e8e8e2" stroke-width="1"/><line x1="${P(i,5.8,0)[0]}" y1="${P(i,5.8,0)[1]}" x2="${P(i,8.5,0)[0]}" y2="${P(i,8.5,0)[1]}" stroke="#e8e8e2" stroke-width="1"/>`;
-   let cs=11;const cr=()=>(cs=cs*16807%2147483647)/2147483647;const cars=[];for(let i=1;i<L-1;i+=1.1)for(const y of[1.8,6.1])if(cr()<.6)cars.push([i+.15,y]);
-   const items=[...cars.map(([x,y])=>[x+y,()=>box(x,y,.8,1.9,.55,["#d7dde2","#9aa6b0","#7d8893"])]),[6.8,()=>box(.3,6.5,3,3,1.1,["#d9c6a5","#b59c74","#9a8360"])],[9.3,()=>box(7.7,.3,2,1.2,.9,["#e1d3b6","#bfa982","#a08b66"])]];
-   items.sort((a,b)=>a[0]-b[0]).forEach(i=>o+=i[1]())}
-  else{const pk=Math.max(0,Math.min(.4,op))*L;if(pk>.2)o+=poly([[0,L-pk,0],[L,L-pk,0],[L,L,0],[0,L,0]],"#a9be7c");
-   const h=stories*.9,bd=L-pk-.6,c=res?["#f3ece2","#dcc6a6","#bb9f7d"]:["#e6e9ec","#b9c2ca","#97a3ad"];
-   o+=box(.4,.4,9.2,Math.min(3.2,bd),h,c);if(bd>4)o+=box(.4,3.6,3,bd-3.2,h,c)+box(6.6,3.6,3,bd-3.2,Math.max(1.8,h-.9),c);
-   if(retail)o+=poly([[.4,.4+Math.min(3.2,bd),0],[9.6,.4+Math.min(3.2,bd),0],[9.6,.4+Math.min(3.2,bd),.8],[.4,.4+Math.min(3.2,bd),.8]],"#2a6ebb",' opacity=".8"');
-   if(pk>.2)for(let x=.8;x<L;x+=1.6)o+=tree(x,L-pk/2+((x*3)%1)-.5)}
-  o+=`<text x="${ox}" y="${Math.max(16,oy-sc*maxH-14)}" text-anchor="middle" font-size="14" font-weight="800" fill="#1f2a30">${after?"Catalyst concept":"Today"}</text>`;return o};
- s.innerHTML=half?panel(pw/2,maxH*sc+40,false)+panel(pw+pw/2,maxH*sc+40,true):panel(pw/2,maxH*sc+36,false)+panel(pw/2,ph+maxH*sc+36,true)}
+  if(!after){let cs=11;const cr=()=>(cs=cs*16807%2147483647)/2147483647;for(let i=1;i<L-1;i+=1.1)for(const y of[1.8,6.1])if(cr()<.6)o+=box(i+.15,y,.8,1.9,0,.55,"#c9d0d6");o+=box(.3,6.5,3,3,0,1.1,"#d9c6a5")}
+  else{const pk=CC.open*L;if(pk>.1)o+=poly([[0,L-pk,0],[L,L-pk,0],[L,L,0],[0,L,0]],"#8cc866");
+   const side=Math.sqrt(m.fp)*L,x0=(L-side)/2,y0=Math.max(.2,Math.min((L-pk-side)/2,L-pk-side));let z=0;
+   CC.floors.forEach(u=>{const h=USES[u].m/3.4*.9;o+=box(x0,y0,side,side,z,h,USES[u].c);z+=h});
+   if(pk>.8)for(let x=.8;x<L;x+=1.6)o+=tree(x,L-pk/2)}
+  o+=`<text x="${ox}" y="${Math.max(16,oy-sc*maxH-14)}" text-anchor="middle" font-size="14" font-weight="800" fill="#1f2a30">${after?"Catalyst Concept":"Today"}</text>`;return o};
+ s.innerHTML=half?panel(pw/2,maxH*sc+44,false)+panel(pw+pw/2,maxH*sc+44,true):panel(pw/2,maxH*sc+40,false)+panel(pw/2,ph+maxH*sc+40,true)}
 
 // ---------- events ----------
 const seg=(id,key,cb)=>$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{$(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));S[key]=b.dataset.v;cb(b.dataset.v)});
@@ -400,8 +476,8 @@ seg("bmode","bm",v=>{map.basemap=BASEMAPS[v]});
 $("drawerBtn").onclick=()=>{const d=$("drawer");d.hidden=!d.hidden;$("drawerBtn").setAttribute("aria-expanded",!d.hidden)};
 for(const k of["P","C","S"])$("w"+k).oninput=e=>{S.W[k]=+e.target.value;weightsUI();clearTimeout(window.__wt);window.__wt=setTimeout(rescore,150)};
 $("wReset").onclick=()=>{Object.assign(S.W,{P:50,C:30,S:20});for(const k of["P","C","S"])$("w"+k).value=S.W[k];rescore()};
-["dens","com","open"].forEach(id=>$(id).oninput=catalyst);
-new ResizeObserver(()=>catalyst()).observe($("isoFig"));
+new ResizeObserver(()=>{if(S.vmode==="sketch"||S.sceneFail)catalyst()}).observe($("isoFig"));
+seg("vmode","vmode",()=>catalyst());
 $("find").onchange=e=>{const v=e.target.value.toLowerCase().split(" · ")[0].replace(/[^a-z0-9 ]/g,"").trim();if(!v)return;
  const a=S.records.find(a=>a.apn.toLowerCase()===v)||S.records.find(a=>a.apn.toLowerCase().startsWith(v)||a.addr.toLowerCase().includes(v));a?selectParcel(a,true):toast("No parcel found in this area")};
 $("area").onchange=async e=>{const A=S.areas[+e.target.value];await openArea(A)};
@@ -422,7 +498,7 @@ async function openArea(A){S.area=A;S.sel=null;S.selA=A;toast("Loading parcels�
  view.goTo(A.geom,{duration:600}).catch(()=>{});
  if(first)selectParcel(first,true);else selectArea(A,false)}
 async function start(user){
- $("who").innerHTML=CONFIG.local?'<span class="chip warn">Local sample file</span>':`<span class="chip">Live · ArcGIS Online</span><br>Signed in as <b>${esc(user||"")}</b> · <button id="signout">Sign out</button>`;
+ $("who").innerHTML=CONFIG.local?'<span class="chip warn">Local Sample File</span>':`<span class="chip">Live · ArcGIS Online</span><br>Signed In As <b>${esc(user||"")}</b> · <button id="signout">Sign Out</button>`;
  const so=$("signout");if(so)so.onclick=()=>{esriId.destroyCredentials();location.reload()};
  map.add(rdaGL);
  try{S.areas=await loadAreas()}catch(err){$("detail").innerHTML=`<div class="card"><b>Could not load redevelopment areas.</b><p class="note">${esc(err.message||err)}</p></div>`;console.error(err);return}
