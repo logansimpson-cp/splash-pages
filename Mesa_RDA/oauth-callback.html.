@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Signing in…</title>
+<script>
+  // Hands the ArcGIS sign-in result back to RDA_Tool.html, then closes this popup.
+  function done() {
+    if (opener) {
+      if (location.hash) {
+        opener.dispatchEvent(new CustomEvent("arcgis:auth:hash", { detail: location.hash }));
+      } else if (location.search) {
+        opener.dispatchEvent(new CustomEvent("arcgis:auth:location:search", { detail: location.search }));
+      }
+    }
+    close();
+  }
+</script>
+</head>
+<body onload="done()"><p style="font-family:Arial,sans-serif">Signing in…</p></body>
+</html>
