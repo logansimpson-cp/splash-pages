@@ -28,7 +28,10 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .who b{color:var(--ink)}
 .who button{font:inherit;font-size:13px;border:0;background:none;color:var(--blue);cursor:pointer;padding:0;text-decoration:underline}
 .chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:3px;background:#eef4fb;color:var(--blue)}
-.chip.warn{background:#fbf1e0;color:#8a5200}
+.chip.warn{background:#fbf1e0;color:#8a5200}.chip.ok{background:#e6f2e0;color:#2f6b1f}
+.scn{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}.scnhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.scnhead h2{margin:0 0 6px}.scnhead .note{margin:6px 0 0;max-width:60ch}
+.scnlist{max-height:300px;overflow:auto}.scnlist tr.on td{background:#f3f6f8}.scnlist td{vertical-align:top}
+.lnk{font:inherit;font-size:13px;border:0;background:none;color:var(--blue);text-decoration:underline;cursor:pointer;padding:2px 4px}
 .bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding-block:10px;border-block:1px solid var(--line);background:var(--panel)}
 .bar label{font-size:13px;color:var(--mute);display:flex;gap:7px;align-items:center}
 select,input[type=search]{font:inherit;font-size:15px;padding:6px 9px;border:1px solid #c9cfd2;border-radius:4px;background:#fff;color:var(--ink)}
@@ -206,6 +209,13 @@ footer{padding-block:16px 26px;font-size:12.5px;color:var(--mute)}
       <div class="outs" id="outs"></div>
       <div class="note" id="assump"></div>
     </div>
+  </div>
+  <div class="scn" id="scn">
+    <div class="scnhead"><div><h2>Redevelopment Scenario</h2><div id="scnState"></div><p class="note" id="scnNote"></p></div>
+      <div class="row2"><button class="btn" id="scnAdd">Add This Parcel</button><button class="btn ghost" id="scnDel" hidden>Remove This Parcel</button><button class="btn ghost" id="scnZoom">Zoom to Scenario</button><button class="btn ghost" id="scnClear">Clear Scenario</button></div></div>
+    <div class="outs" id="scnOuts"></div>
+    <div class="row2"><button class="btn" id="expShp">Export Shapefile (.zip)</button><button class="btn ghost" id="expJson">Export GeoJSON</button><button class="btn ghost" id="scnSave">Save Scenario File</button><button class="btn ghost" id="scnOpen">Open Scenario File</button><input type="file" id="scnFile" accept=".json,application/json" hidden></div>
+    <div class="scroll scnlist" id="scnList"></div>
   </div>
 </section>
 
@@ -431,15 +441,18 @@ const FLU={
  "Industrial":{homes:false,cov:.45,unit:1000,w:160,d:320,sb:30,gap:80,floors:["Flex / Industrial"]},
  "Parks and Open Space":{homes:false,cov:.03,unit:1000,w:40,d:60,sb:30,gap:200,floors:["Civic"]},
  "Downtown":{homes:true,cov:.65,unit:850,w:100,d:200,sb:0,gap:40,floors:["Retail","Office",R,R,R,R,R]}};
-const CC={show:{trees:true,park:false,green:true},pid:null,flu:"Mixed Residential",w:60,d:160,sb:15,gap:40,bl:[],sel:0,site:null,L:null};
+// ---------- scenario state: every edited parcel concept is kept, across RDAs, in this browser ----------
+const SHOW={trees:true,park:false,green:true};
+const SCN=new Map();let CUR=null,SEL=0;const SKEY="mesaRdaScenario.v1";
 $("flu").innerHTML=Object.keys(FLU).map(k=>`<option>${k}</option>`).join("");
 const catP=()=>S.sel&&!S.sel.excl?S.sel:S.scored.find(a=>a.acres>=1)||S.scored[0];
+const keyOf=p=>p.apn?"apn:"+p.apn:"oid:"+p.oid+":"+(S.area?S.area.name:"");
 
 // ---- site geometry in local feet, rotated so the longest parcel edge runs along u ----
 const FT=364000;
-function ringOf(p){const rs=p.geom.rings;let best=rs[0],ba=0;for(const r of rs){let a=0;for(let i=0,j=r.length-1;i<r.length;j=i++)a+=(r[j][0]+r[i][0])*(r[j][1]-r[i][1]);if(Math.abs(a)>ba){ba=Math.abs(a);best=r}}return best}
-function siteOf(p){const ring=ringOf(p).slice();const f=ring[0],l=ring[ring.length-1];if(f[0]!==l[0]||f[1]!==l[1])ring.push(f);
- let lon0=0,lat0=0;for(const q of ring){lon0+=q[0];lat0+=q[1]}lon0/=ring.length;lat0/=ring.length;
+function ringOf(p){const rs=p.geom.rings;let best=rs[0],ba=0;for(const r of rs){let a=0;for(let i=0,j=r.length-1;i<r.length;j=i++)a+=(r[j][0]+r[i][0])*(r[j][1]-r[i][1]);if(Math.abs(a)>ba){ba=Math.abs(a);best=r}}
+ const ring=best.map(q=>[+q[0].toFixed(7),+q[1].toFixed(7)]),f=ring[0],l=ring[ring.length-1];if(f[0]!==l[0]||f[1]!==l[1])ring.push(f.slice());return ring}
+function siteOf(ring){let lon0=0,lat0=0;for(const q of ring){lon0+=q[0];lat0+=q[1]}lon0/=ring.length;lat0/=ring.length;
  const kx=FT*Math.cos(lat0*Math.PI/180),pts=ring.map(q=>[(q[0]-lon0)*kx,(q[1]-lat0)*FT]);
  let best=0,th=0;for(let i=0;i<pts.length-1;i++){const dx=pts[i+1][0]-pts[i][0],dy=pts[i+1][1]-pts[i][1],ln=Math.hypot(dx,dy);if(ln>best){best=ln;th=Math.atan2(dy,dx)}}
  const c=Math.cos(th),s=Math.sin(th),P=pts.map(([x,y])=>[x*c+y*s,-x*s+y*c]);
@@ -457,50 +470,32 @@ function pack(P,W,D,sb,gap){const xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),x0=Math.mi
   for(let y=y0+sb+oy*sy;y+d<=y1-sb+.01;y+=sy)for(let x=x0+sb;x+w<=x1-sb+.01;){if(fits(P,x,y,w,d,sb)){out.push({x,y,w,d});x+=w+gap}else x+=dx}
   if(out.length>best.length)best=out;if(best.length>=240)break}
  return best.slice(0,240)}
-function layout(){const P=CC.site.P;let c=pack(P,CC.w,CC.d,CC.sb,CC.gap),k=1;
- while(!c.length&&k>.3){k-=.1;c=pack(P,CC.w*k,CC.d*k,Math.min(CC.sb,5),CC.gap)}
- if(!c.length){const xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,w=CC.w*.3,d=CC.d*.3;c=[{x:cx-w/2,y:cy-d/2,w,d}];k=.3}
- CC.L={c,shrunk:k<.99}}
-function protoCount(){const F=FLU[CC.flu],fa=CC.L.c[0].w*CC.L.c[0].d;const room=CC.L.c.length>4?Math.floor(CC.L.c.length*.8):CC.L.c.length;return Math.max(1,Math.min(room,60,Math.round(CC.site.area*F.cov/fa)))}
-function loadProto(name){const F=FLU[name]||FLU["Mixed Residential"];CC.flu=FLU[name]?name:"Mixed Residential";Object.assign(CC,{w:F.w,d:F.d,sb:F.sb,gap:F.gap,sel:0});
- layout();CC.bl=Array.from({length:protoCount()},(_,k)=>({k,floors:F.floors.slice()}));
- $("flu").value=CC.flu;$("bw").value=CC.w;$("bd").value=CC.d;$("sb").value=CC.sb;$("gap").value=CC.gap}
-function relayout(){const n=CC.bl.length;layout();const m=Math.min(n,CC.L.c.length);
+function layout(E){const P=E.site.P;let c=pack(P,E.w,E.d,E.sb,E.gap),k=1;
+ while(!c.length&&k>.3){k-=.1;c=pack(P,E.w*k,E.d*k,Math.min(E.sb,5),E.gap)}
+ if(!c.length){const xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,w=E.w*.3,d=E.d*.3;c=[{x:cx-w/2,y:cy-d/2,w,d}];k=.3}
+ E.L={c,shrunk:k<.99,sig:[E.w,E.d,E.sb,E.gap].join()}}
+function hyd(E){if(!E.site)E.site=siteOf(E.ring);if(!E.L||E.L.sig!==[E.w,E.d,E.sb,E.gap].join())layout(E);E.bl=E.bl.filter(b=>b.k<E.L.c.length);return E}
+const fl=(E,b)=>E.L.c[b.k];
+function newEntry(p){return{key:keyOf(p),apn:p.apn||"",addr:p.addr||"",area:S.area?S.area.name:"",acres:p.acres||0,pt:p.pt||"",use:p.use||"",land:p.land||0,impr:p.impr||0,ring:ringOf(p),bl:[]}}
+function protoCount(E){const F=FLU[E.flu],fa=E.L.c[0].w*E.L.c[0].d;const room=E.L.c.length>4?Math.floor(E.L.c.length*.8):E.L.c.length;return Math.max(1,Math.min(room,60,Math.round(E.site.area*F.cov/fa)))}
+function loadProto(E,name){const F=FLU[name]||FLU["Mixed Residential"];E.flu=FLU[name]?name:"Mixed Residential";Object.assign(E,{w:F.w,d:F.d,sb:F.sb,gap:F.gap});SEL=0;
+ hyd(E);E.bl=Array.from({length:protoCount(E)},(_,k)=>({k,floors:F.floors.slice()}))}
+function relayout(){const E=CUR,n=E.bl.length;layout(E);const m=Math.min(n,E.L.c.length);
  if(m<n)toast(`${m} building${m>1?"s":""} fit at this size, setback and spacing`,3500);
- CC.bl=CC.bl.slice(0,Math.max(1,m)).map((b,k)=>({k,floors:b.floors}));CC.sel=Math.min(CC.sel,CC.bl.length-1);catalyst()}
-const fl=b=>CC.L.c[b.k];
-function calc(p){const F=FLU[CC.flu],lot=CC.site.area,sf={};let foot=0,hm=0,st=0;
- for(const b of CC.bl){const c=fl(b),fa=c.w*c.d;foot+=fa;let h=0;for(const u of b.floors){sf[u]=(sf[u]||0)+fa;h+=USES[u].m}hm=Math.max(hm,h);st=Math.max(st,b.floors.length)}
- const gfa=Object.values(sf).reduce((s,v)=>s+v,0),res=sf[R]||0,homes=Math.round(res*.85/F.unit);
- let jobs=0,val=homes*260000,tax=homes*260000*USES[R].ratio*.098;
+ E.bl=E.bl.slice(0,Math.max(1,m)).map((b,k)=>({k,floors:b.floors}));SEL=Math.min(SEL,E.bl.length-1);commit()}
+
+// ---- metrics ----
+function bstats(E,b){const F=FLU[E.flu],c=fl(E,b),fa=c.w*c.d,sf={};let h=0;for(const u of b.floors){sf[u]=(sf[u]||0)+fa;h+=USES[u].m}
+ const homes=F.homes?Math.round((sf[R]||0)*.85/F.unit):0;let jobs=0,val=homes*260000,tax=homes*260000*USES[R].ratio*.098;
  for(const[u,v]of Object.entries(sf))if(u!==R){jobs+=USES[u].sfJob?v/USES[u].sfJob:0;val+=v*USES[u].val;tax+=v*USES[u].val*USES[u].ratio*.098}
- const before=((p.land||0)+(p.impr||0))*.15*.098;
+ return{c,fa,sf,gfa:fa*b.floors.length,h,homes,jobs:Math.round(jobs),val,tax}}
+function calc(E){const lot=E.site.area,sf={};let foot=0,hm=0,st=0,homes=0,jobs=0,val=0,tax=0,gfa=0;
+ for(const b of E.bl){const s=bstats(E,b);foot+=s.fa;gfa+=s.gfa;hm=Math.max(hm,s.h);st=Math.max(st,b.floors.length);homes+=s.homes;jobs+=s.jobs;val+=s.val;tax+=s.tax;for(const[u,v]of Object.entries(s.sf))sf[u]=(sf[u]||0)+v}
+ const before=((E.land||0)+(E.impr||0))*.15*.098;
  const need=Math.round(homes*1.5+(sf.Retail||0)/250+(sf.Office||0)/300+(sf["Flex / Industrial"]||0)/1000+(sf.Civic||0)/400);
- return{need,lot,foot,cov:foot/lot,sf,gfa,far:gfa/lot,homes,dens:homes/(lot/43560),jobs:Math.round(jobs),val,tax,before,hm,st}}
-function floorsUI(){const F=FLU[CC.flu],b=CC.bl[CC.sel],fs=b.floors;
- $("stackTitle").textContent=`Floor Stack: Building ${CC.sel+1} of ${CC.bl.length}`;
- $("bchips").innerHTML=CC.bl.map((x,i)=>`<button data-b="${i}" aria-pressed="${i===CC.sel}" title="Building ${i+1}: ${x.floors.length} floors">${i+1}</button>`).join("");
- $("bchips").querySelectorAll("button").forEach(e=>e.onclick=()=>{CC.sel=+e.dataset.b;catalyst()});
- $("floors").innerHTML=fs.map((u,i)=>({u,i})).reverse().map(({u,i})=>`<div class="floor"><span class="fn"><i style="background:${USES[u].c}"></i>Floor ${i+1}</span><select data-i="${i}" aria-label="Use for Floor ${i+1}">${Object.keys(USES).map(k=>`<option ${k===u?"selected":""} ${k===R&&!F.homes?"disabled":""}>${k}</option>`).join("")}</select><button data-x="${i}" aria-label="Remove Floor ${i+1}" ${fs.length<2?"disabled":""}>×</button></div>`).join("");
- $("floors").querySelectorAll("select").forEach(s=>s.onchange=()=>{fs[+s.dataset.i]=s.value;catalyst()});
- $("floors").querySelectorAll("button").forEach(e=>e.onclick=()=>{fs.splice(+e.dataset.x,1);catalyst()});
- $("rmB").disabled=CC.bl.length<2}
-function catalyst(){const p=catP();if(!p){$("catSub").textContent="No scored parcel selected.";return}
- if(CC.pid!==p.oid){CC.pid=p.oid;CC.site=siteOf(p);loadProto(p.pt)}
- const F=FLU[CC.flu],m=calc(p);m.pk=CC.show.park?parking(m.need):{lots:[],stalls:0,cells:[]};m.trees=CC.show.trees?trees(m.pk.lots):[];floorsUI();
- $("sbV").textContent=CC.sb+" ft";$("gapV").textContent=CC.gap+" ft";
- const per=F.homes?Math.round(F.w*F.d*F.floors.filter(u=>u===R).length*.85/F.unit):0;
- $("fluNote").textContent=`${p.pt?`Parcel Future Land Use: ${p.pt}. `:""}Prototype building is ${F.w} × ${F.d} ft (${fmt(F.w*F.d)} sq ft footprint), ${F.floors.length} floor${F.floors.length>1?"s":""}, ${F.sb} ft setback and ${F.gap} ft between buildings${F.homes?`, about ${per} home${per===1?"":"s"} per building`:""}.${F.homes?"":" Homes are not part of this placetype, so Residential floors are off."}${CC.L.shrunk?" This parcel is too small for the full footprint, so the building is scaled down to fit.":""}`;
- $("catTitle").textContent=`Catalyst Concept: ${CC.flu} Prototype`;
- $("catSub").textContent=`${p.addr} · APN ${p.apn} · ${p.acres.toFixed(2)} ac · ${title(p.use||"")} · ${p.tier}, score ${p.score.toFixed(0)}. A massing study for discussion, not a site plan. Click a building to edit it.`;
- $("mix").innerHTML=`<div class="mixbar">${Object.entries(m.sf).map(([u,v])=>`<i title="${u}: ${fmt(v)} sq ft" style="flex:${v};background:${USES[u].c}"></i>`).join("")}</div><div class="note">${Object.entries(m.sf).map(([u,v])=>`${u} ${Math.round(v/m.gfa*100)}%`).join(" · ")}</div>`;
- $("outs").innerHTML=[[m.far.toFixed(2),"FAR Added"],[fmt(m.homes),"Homes Added"],[fmt(m.jobs),"Jobs Added"],[m.homes?Math.round(m.dens)+" du/ac":"–","Density"],[fmt(m.gfa),"Floor Area (Sq Ft)"],[`${CC.bl.length} · ${Math.round(m.cov*100)}%`,"Buildings · Site Coverage"],[`${m.st} · ${Math.round(m.hm*3.28)} ft`,"Tallest (Stories · Height)"],[money(m.tax-m.before)+"/yr","Property Tax Added"],[CC.show.park?`${fmt(m.pk.stalls)} / ${fmt(m.need)}`:`${fmt(m.need)}`,CC.show.park?"Parking Stalls (Built / Needed)":"Parking Stalls Needed"]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("");
- $("assump").textContent=`Sample assumptions for discussion: buildings are packed on the parcel inside a ${CC.sb} ft setback with ${CC.gap} ft between them; the ${Math.round((1-m.cov)*100)}% of the ${fmt(m.lot)} sq ft lot left unbuilt holds open space, parking and circulation. Parking demand assumes 1.5 stalls per home and 1 per 250 sq ft retail, 300 office, 1,000 flex and 400 civic; surface lots use 9 × 18 ft stalls on a 62 ft double-loaded aisle${CC.show.park&&m.pk.stalls<m.need?", and anything the open ground can't hold would need structured parking":""}. 85% of residential area is net livable; jobs at 1 per 450 sq ft retail, 300 office, 900 flex, 1,000 civic; $260K per home and $150 to $280 per commercial sq ft, for about ${money(m.val)} in market value; assessment ratios of 10% residential and 15% commercial at about $9.80 per $100. Existing buildings are assumed cleared, so added figures are totals. Today the parcel pays roughly ${money(m.before)}/yr.`;
- $("useLegend").innerHTML=Object.keys(USES).map(u=>`<span><i style="background:${USES[u].c}"></i>${u}</span>`).join("")+(CC.show.green?`<span><i style="background:#8cc866"></i>Parks / Green Space</span>`:`<span><i style="background:#d9d0bd"></i>Open Site</span>`)+(CC.show.park?`<span><i style="background:#6f7378"></i>Surface Parking</span>`:"")+(CC.show.trees?`<span><i style="background:#4f8a34;border-radius:50%"></i>Palm Trees</span>`:"")+(osm&&!(S.vmode==="sketch"||S.sceneFail)?`<span><i style="background:#eeece6;border:1px solid #999"></i>Existing Buildings (OpenStreetMap)</span>`:"");
- if(S.vmode==="sketch"||S.sceneFail)iso(m);else scene3d(p,m)}
-// trees on open ground, away from buildings
+ return{need,lot,foot,cov:foot/lot,sf,gfa,far:gfa/lot,homes,dens:homes/(lot/43560),jobs,val,tax,before,hm,st}}
 // surface parking: 62 ft double-loaded modules of 9 ft stall columns, nearest the buildings first, until demand is met
-function parking(need){const P=CC.site.P,xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),bs=CC.bl.map(fl),D=62,Wd=9,eg=Math.max(5,Math.min(CC.sb,10)),runs=[];
+function parking(E,need){const P=E.site.P,xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),bs=E.bl.map(b=>fl(E,b)),D=62,Wd=9,eg=Math.max(5,Math.min(E.sb,10)),runs=[];
  const ok=(x,y)=>pip(P,x,y)&&dEdge(P,x,y)>=eg;
  for(let y=Math.min(...ys)+eg;y+D<=Math.max(...ys);y+=D+6){let run=null;
   for(let x=Math.min(...xs)+eg;x+Wd<=Math.max(...xs);x+=Wd){const good=ok(x,y)&&ok(x+Wd,y)&&ok(x,y+D)&&ok(x+Wd,y+D)&&ok(x+Wd/2,y+D/2)&&!bs.some(c=>x<c.x+c.w+15&&x+Wd>c.x-15&&y<c.y+c.d+15&&y+D>c.y-15);
@@ -509,24 +504,160 @@ function parking(need){const P=CC.site.P,xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),bs=
  const lots=[];let stalls=0;for(const r of runs.filter(r=>r.x1-r.x0>=27).sort((a,b)=>dist(a)-dist(b))){if(stalls>=need)break;const n=Math.round((r.x1-r.x0)/Wd),take=Math.min(n,Math.ceil((need-stalls)/2));
   if(take<3&&n>=3)continue;lots.push({x:r.x0,y:r.y,w:take*Wd,d:D,n:take});stalls+=take*2}
  return{lots,stalls}}
-function trees(lots=[]){const P=CC.site.P,xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),st=Math.max(45,Math.sqrt(CC.site.area/120)),out=[];let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
- const bs=CC.bl.map(fl);
+// palms on open ground, away from buildings and parking
+function trees(E,lots=[]){const P=E.site.P,xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),st=Math.max(45,Math.sqrt(E.site.area/120)),out=[];let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+ const bs=E.bl.map(b=>fl(E,b));
  for(let y=Math.min(...ys)+st/2;y<Math.max(...ys);y+=st)for(let x=Math.min(...xs)+st/2;x<Math.max(...xs);x+=st){const a=x+(r()-.5)*st*.5,b=y+(r()-.5)*st*.5;
   if(!pip(P,a,b)||dEdge(P,a,b)<6)continue;if(bs.some(c=>a>c.x-14&&a<c.x+c.w+14&&b>c.y-14&&b<c.y+c.d+14))continue;if(lots.some(c=>a>c.x-6&&a<c.x+c.w+6&&b>c.y-6&&b<c.y+c.d+6))continue;out.push([a,b,r()])}
  return out.slice(0,160)}
-$("flu").onchange=e=>{loadProto(e.target.value);catalyst()};
-$("addFloor").onclick=()=>{const fs=CC.bl[CC.sel].floors;if(fs.length>=15)return toast("15 floors is the limit for this sketch");const F=FLU[CC.flu],top=fs[fs.length-1];fs.push(top==="Retail"||top==="Civic"?(F.homes?R:"Office"):top);catalyst()};
-for(const[id,key]of[["tTrees","trees"],["tPark","park"],["tGreen","green"]])$(id).onchange=e=>{CC.show[key]=e.target.checked;catalyst()};
-$("allFloors").onclick=()=>{const fs=CC.bl[CC.sel].floors;CC.bl.forEach(b=>b.floors=fs.slice());catalyst()};
-$("resetProto").onclick=()=>{loadProto(CC.flu);catalyst()};
-$("addB").onclick=()=>{const used=new Set(CC.bl.map(b=>b.k)),k=CC.L.c.findIndex((_,i)=>!used.has(i));
- if(k<0||CC.bl.length>=60)return toast("No room for another building at this size, setback and spacing. Try a smaller footprint or less spacing.",4000);
- CC.bl.push({k,floors:CC.bl[CC.sel].floors.slice()});CC.sel=CC.bl.length-1;catalyst()};
-$("rmB").onclick=()=>{if(CC.bl.length<2)return;CC.bl.splice(CC.sel,1);CC.sel=Math.min(CC.sel,CC.bl.length-1);catalyst()};
-for(const id of["bw","bd"])$(id).onchange=e=>{const v=Math.max(20,Math.min(600,+e.target.value||0));e.target.value=v;CC[id==="bw"?"w":"d"]=v;relayout()};
-for(const id of["sb","gap"])$(id).oninput=e=>{CC[id]=+e.target.value;$(id+"V").textContent=CC[id]+" ft";clearTimeout(window.__lt);window.__lt=setTimeout(relayout,120)};
+// full model of one concept (cached until the concept or site toggles change)
+function model(E){hyd(E);const sig=JSON.stringify([E.flu,E.w,E.d,E.sb,E.gap,E.bl,SHOW]);if(E._m&&E._m.sig===sig)return E._m;
+ const m=calc(E);m.pk=SHOW.park?parking(E,m.need):{lots:[],stalls:0};m.trees=SHOW.trees?trees(E,m.pk.lots):[];m.sig=sig;Object.defineProperty(E,"_m",{value:m,writable:true,enumerable:false,configurable:true});return m}
 
-// 3D scene on the real parcel
+// ---- scenario store ----
+const ser=E=>({key:E.key,apn:E.apn,addr:E.addr,area:E.area,acres:E.acres,pt:E.pt,use:E.use,land:E.land,impr:E.impr,ring:E.ring,flu:E.flu,w:E.w,d:E.d,sb:E.sb,gap:E.gap,bl:E.bl.map(b=>({k:b.k,floors:b.floors.slice()}))});
+function persist(){try{localStorage.setItem(SKEY,JSON.stringify([...SCN.values()].map(ser)))}catch(e){toast("This browser blocked saving. Use Save Scenario File to keep your work.",4000)}}
+function restore(list){for(const e of list||[])if(e&&e.key&&Array.isArray(e.ring)&&FLU[e.flu]&&Array.isArray(e.bl))SCN.set(e.key,Object.assign({},e,{bl:e.bl.map(b=>({k:+b.k||0,floors:(b.floors||[]).filter(u=>USES[u])})).filter(b=>b.floors.length)}))}
+try{restore(JSON.parse(localStorage.getItem(SKEY)||"[]"))}catch(e){}
+function commit(){if(!CUR)return;SCN.set(CUR.key,CUR);persist();catalyst();draw2D()}
+const inScn=E=>E&&SCN.get(E.key)===E;
+
+// 2D map: footprints of every scenario building, colored by ground-floor use
+const scnGL=new GraphicsLayer({title:"Scenario Buildings"});map.add(scnGL);
+function draw2D(){scnGL.removeAll();
+ for(const E of SCN.values()){hyd(E);scnGL.add(new Graphic({geometry:{type:"polygon",rings:[E.ring],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:[255,255,255,.35],outline:{color:[37,44,38,1],width:1.6,style:"short-dash"}}}));
+  for(const b of E.bl){const c=fl(E,b);scnGL.add(new Graphic({geometry:{type:"polygon",rings:[rectLL(E,c)],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:USES[b.floors[0]].c,outline:{color:[31,42,48,1],width:.7}}}))}}
+ try{map.reorder(scnGL,map.layers.length-1)}catch(e){}}
+const rectLL=(E,c,z,pad=0)=>[[c.x-pad,c.y-pad],[c.x+c.w+pad,c.y-pad],[c.x+c.w+pad,c.y+c.d+pad],[c.x-pad,c.y+c.d+pad],[c.x-pad,c.y-pad]].map(([u,v])=>z==null?E.site.toLL(u,v):[...E.site.toLL(u,v),z]);
+
+// ---- catalyst panel ----
+function floorsUI(){const E=CUR,F=FLU[E.flu],b=E.bl[SEL],fs=b.floors;
+ $("stackTitle").textContent=`Floor Stack: Building ${SEL+1} of ${E.bl.length}`;
+ $("bchips").innerHTML=E.bl.map((x,i)=>`<button data-b="${i}" aria-pressed="${i===SEL}" title="Building ${i+1}: ${x.floors.length} floors">${i+1}</button>`).join("");
+ $("bchips").querySelectorAll("button").forEach(e=>e.onclick=()=>{SEL=+e.dataset.b;catalyst()});
+ $("floors").innerHTML=fs.map((u,i)=>({u,i})).reverse().map(({u,i})=>`<div class="floor"><span class="fn"><i style="background:${USES[u].c}"></i>Floor ${i+1}</span><select data-i="${i}" aria-label="Use for Floor ${i+1}">${Object.keys(USES).map(k=>`<option ${k===u?"selected":""} ${k===R&&!F.homes?"disabled":""}>${k}</option>`).join("")}</select><button data-x="${i}" aria-label="Remove Floor ${i+1}" ${fs.length<2?"disabled":""}>×</button></div>`).join("");
+ $("floors").querySelectorAll("select").forEach(s=>s.onchange=()=>{fs[+s.dataset.i]=s.value;commit()});
+ $("floors").querySelectorAll("button").forEach(e=>e.onclick=()=>{fs.splice(+e.dataset.x,1);commit()});
+ $("rmB").disabled=E.bl.length<2}
+function catalyst(){const p=catP();if(!p){$("catSub").textContent="No scored parcel selected.";return}
+ const key=keyOf(p);if(!CUR||CUR.key!==key){CUR=SCN.get(key)||null;SEL=0;if(!CUR){CUR=newEntry(p);loadProto(CUR,p.pt)}}
+ const E=CUR,F=FLU[E.flu],m=model(E);SEL=Math.min(SEL,E.bl.length-1);floorsUI();
+ $("flu").value=E.flu;$("bw").value=E.w;$("bd").value=E.d;$("sb").value=E.sb;$("gap").value=E.gap;
+ $("sbV").textContent=E.sb+" ft";$("gapV").textContent=E.gap+" ft";
+ const per=F.homes?Math.round(F.w*F.d*F.floors.filter(u=>u===R).length*.85/F.unit):0;
+ $("fluNote").textContent=`${p.pt?`Parcel Future Land Use: ${p.pt}. `:""}Prototype building is ${F.w} × ${F.d} ft (${fmt(F.w*F.d)} sq ft footprint), ${F.floors.length} floor${F.floors.length>1?"s":""}, ${F.sb} ft setback and ${F.gap} ft between buildings${F.homes?`, about ${per} home${per===1?"":"s"} per building`:""}.${F.homes?"":" Homes are not part of this placetype, so Residential floors are off."}${E.L.shrunk?" This parcel is too small for the full footprint, so the building is scaled down to fit.":""}`;
+ $("catTitle").textContent=`Catalyst Concept: ${E.flu} Prototype`;
+ $("catSub").textContent=`${p.addr} · APN ${p.apn} · ${p.acres.toFixed(2)} ac · ${title(p.use||"")} · ${p.tier}, score ${p.score.toFixed(0)}. A massing study for discussion, not a site plan. Click a building to edit it.`;
+ $("mix").innerHTML=`<div class="mixbar">${Object.entries(m.sf).map(([u,v])=>`<i title="${u}: ${fmt(v)} sq ft" style="flex:${v};background:${USES[u].c}"></i>`).join("")}</div><div class="note">${Object.entries(m.sf).map(([u,v])=>`${u} ${Math.round(v/m.gfa*100)}%`).join(" · ")}</div>`;
+ $("outs").innerHTML=[[m.far.toFixed(2),"FAR Added"],[fmt(m.homes),"Homes Added"],[fmt(m.jobs),"Jobs Added"],[m.homes?Math.round(m.dens)+" du/ac":"–","Density"],[fmt(m.gfa),"Floor Area (Sq Ft)"],[`${E.bl.length} · ${Math.round(m.cov*100)}%`,"Buildings · Site Coverage"],[`${m.st} · ${Math.round(m.hm*3.28)} ft`,"Tallest (Stories · Height)"],[money(m.tax-m.before)+"/yr","Property Tax Added"],[SHOW.park?`${fmt(m.pk.stalls)} / ${fmt(m.need)}`:`${fmt(m.need)}`,SHOW.park?"Parking Stalls (Built / Needed)":"Parking Stalls Needed"]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("");
+ $("assump").textContent=`Sample assumptions for discussion: buildings are packed on the parcel inside a ${E.sb} ft setback with ${E.gap} ft between them; the ${Math.round((1-m.cov)*100)}% of the ${fmt(m.lot)} sq ft lot left unbuilt holds open space, parking and circulation. Parking demand assumes 1.5 stalls per home and 1 per 250 sq ft retail, 300 office, 1,000 flex and 400 civic; surface lots use 9 × 18 ft stalls on a 62 ft double-loaded aisle${SHOW.park&&m.pk.stalls<m.need?", and anything the open ground can't hold would need structured parking":""}. 85% of residential area is net livable; jobs at 1 per 450 sq ft retail, 300 office, 900 flex, 1,000 civic; $260K per home and $150 to $280 per commercial sq ft, for about ${money(m.val)} in market value; assessment ratios of 10% residential and 15% commercial at about $9.80 per $100. Existing buildings are assumed cleared, so added figures are totals. Today the parcel pays roughly ${money(m.before)}/yr.`;
+ $("useLegend").innerHTML=Object.keys(USES).map(u=>`<span><i style="background:${USES[u].c}"></i>${u}</span>`).join("")+(SHOW.green?`<span><i style="background:#8cc866"></i>Parks / Green Space</span>`:`<span><i style="background:#d9d0bd"></i>Open Site</span>`)+(SHOW.park?`<span><i style="background:#6f7378"></i>Surface Parking</span>`:"")+(SHOW.trees?`<span><i style="background:#4f8a34;border-radius:50%"></i>Palm Trees</span>`:"")+(osm&&!(S.vmode==="sketch"||S.sceneFail)?`<span><i style="background:#eeece6;border:1px solid #999"></i>Existing Buildings (OpenStreetMap)</span>`:"");
+ scnUI();
+ if(S.vmode==="sketch"||S.sceneFail)iso(m);else scene3d(p,m)}
+
+// ---- scenario panel ----
+function scnUI(){const all=[...SCN.values()],here=S.area?all.filter(E=>E.area===S.area.name):[];let t={b:0,h:0,j:0,g:0,ac:0,tx:0};
+ for(const E of all){const m=model(E);t.b+=E.bl.length;t.h+=m.homes;t.j+=m.jobs;t.g+=m.gfa;t.ac+=m.lot/43560;t.tx+=m.tax-m.before}
+ const saved=inScn(CUR);
+ $("scnState").innerHTML=saved?'<span class="chip ok">This Parcel Is in the Scenario</span>':'<span class="chip">Preview Only: Any Edit Adds This Parcel</span>';
+ $("scnAdd").hidden=saved;$("scnDel").hidden=!saved;
+ $("scnNote").textContent=all.length?`${all.length} parcel${all.length>1?"s":""} in the scenario${S.area?`, ${here.length} in ${S.area.name}`:""}. Saved in this browser, so concepts stay when you switch areas or come back later. The 3D map shows every scenario parcel together.`:"No parcels yet. Edit a concept, or press Add This Parcel, to start a scenario. Concepts are saved in this browser and stay when you switch areas.";
+ $("scnOuts").innerHTML=[[`${all.length} · ${t.b}`,"Parcels · Buildings"],[t.ac.toFixed(1),"Acres"],[fmt(t.h),"Homes Added"],[fmt(t.j),"Jobs Added"],[fmt(t.g),"Floor Area (Sq Ft)"],[money(t.tx)+"/yr","Property Tax Added"]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("");
+ $("scnList").innerHTML=all.length?`<table><thead><tr><th>Parcel</th><th>Area</th><th>Prototype</th><th class="n">Bldgs</th><th class="n">Homes</th><th class="n">Jobs</th><th></th></tr></thead><tbody>${all.map(E=>{const m=model(E);return`<tr${E===CUR?' class="on"':""}><td><b>${esc(E.addr||"–")}</b><br><span class="note">APN ${esc(E.apn)}</span></td><td>${esc(E.area)}</td><td>${esc(E.flu)}</td><td class="n">${E.bl.length}</td><td class="n">${fmt(m.homes)}</td><td class="n">${fmt(m.jobs)}</td><td><button class="lnk" data-go="${esc(E.key)}">Go To</button> <button class="lnk" data-rm="${esc(E.key)}">Remove</button></td></tr>`}).join("")}</tbody></table>`:"";
+ $("scnList").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>goEntry(SCN.get(b.dataset.go)));
+ $("scnList").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>removeEntry(b.dataset.rm));
+ for(const id of["scnZoom","scnClear","expShp","expJson","scnSave"])$(id).disabled=!all.length}
+async function goEntry(E,b){if(!E)return;
+ if(!S.area||S.area.name!==E.area){const A=S.areas.find(A=>A.name===E.area);if(!A)return toast("That parcel's area isn't available");$("area").value=S.areas.indexOf(A);await openArea(A)}
+ const rec=S.records.find(a=>keyOf(a)===E.key);if(!rec)return toast("That parcel isn't in the loaded area");selectParcel(rec,true);if(b!=null){SEL=b;catalyst()}
+ $("catalyst").scrollIntoView({behavior:"smooth"})}
+function removeEntry(key){SCN.delete(key);persist();if(CUR&&CUR.key===key){const p=catP();CUR=newEntry(p);loadProto(CUR,p.pt)}catalyst();draw2D()}
+$("scnAdd").onclick=()=>commit();
+$("scnDel").onclick=()=>removeEntry(CUR.key);
+$("scnClear").onclick=e=>{const b=e.currentTarget;if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Click Again to Clear All";setTimeout(()=>{b.dataset.arm="";b.textContent="Clear Scenario"},4000);return}
+ b.dataset.arm="";b.textContent="Clear Scenario";SCN.clear();persist();CUR=null;catalyst();draw2D()};
+$("scnZoom").onclick=()=>{const g=[...SCN.values()].map(E=>({type:"polygon",rings:[E.ring],spatialReference:{wkid:4326}}));if(!g.length)return;
+ if(scene&&!(S.vmode==="sketch"||S.sceneFail))scene.goTo({target:g,tilt:55},{duration:900}).then(()=>scene.goTo({zoom:scene.zoom-0.4},{duration:300})).catch(()=>{});view.goTo(g,{duration:700}).catch(()=>{})};
+
+// ---- catalyst edit events (each edit saves the parcel to the scenario) ----
+$("flu").onchange=e=>{loadProto(CUR,e.target.value);commit()};
+$("addFloor").onclick=()=>{const fs=CUR.bl[SEL].floors;if(fs.length>=15)return toast("15 floors is the limit for this sketch");const F=FLU[CUR.flu],top=fs[fs.length-1];fs.push(top==="Retail"||top==="Civic"?(F.homes?R:"Office"):top);commit()};
+for(const[id,key]of[["tTrees","trees"],["tPark","park"],["tGreen","green"]])$(id).onchange=e=>{SHOW[key]=e.target.checked;catalyst()};
+$("allFloors").onclick=()=>{const fs=CUR.bl[SEL].floors;CUR.bl.forEach(b=>b.floors=fs.slice());commit()};
+$("resetProto").onclick=()=>{loadProto(CUR,CUR.flu);commit()};
+$("addB").onclick=()=>{const E=CUR,used=new Set(E.bl.map(b=>b.k)),k=E.L.c.findIndex((_,i)=>!used.has(i));
+ if(k<0||E.bl.length>=60)return toast("No room for another building at this size, setback and spacing. Try a smaller footprint or less spacing.",4000);
+ E.bl.push({k,floors:E.bl[SEL].floors.slice()});SEL=E.bl.length-1;commit()};
+$("rmB").onclick=()=>{if(CUR.bl.length<2)return;CUR.bl.splice(SEL,1);SEL=Math.min(SEL,CUR.bl.length-1);commit()};
+for(const id of["bw","bd"])$(id).onchange=e=>{const v=Math.max(20,Math.min(600,+e.target.value||0));e.target.value=v;CUR[id==="bw"?"w":"d"]=v;relayout()};
+for(const id of["sb","gap"])$(id).oninput=e=>{CUR[id]=+e.target.value;$(id+"V").textContent=CUR[id]+" ft";clearTimeout(window.__lt);window.__lt=setTimeout(relayout,120)};
+
+// ---- export: zipped shapefiles (WGS84) and GeoJSON for ArcGIS Pro ----
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipStore(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ for(const f of files){const nm=enc.encode(f.name),crc=crc32(f.data),n=f.data.length,h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,n,true);h.setUint32(22,n,true);h.setUint16(26,nm.length,true);parts.push(new Uint8Array(h.buffer),nm,f.data);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,n,true);c.setUint32(24,n,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  cd.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+n}
+ const cl=cd.reduce((s,a)=>s+a.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:"application/zip"})}
+const sArea=r=>{let a=0;for(let i=0;i<r.length-1;i++)a+=r[i][0]*r[i+1][1]-r[i+1][0]*r[i][1];return a/2};
+function shpPolys(rings){// one ring per feature; shapefile outer rings run clockwise
+ const R2=rings.map(r=>sArea(r)>0?r.slice().reverse():r),bb=[Infinity,Infinity,-Infinity,-Infinity];
+ const recs=R2.map(r=>{const b=[Infinity,Infinity,-Infinity,-Infinity];for(const[x,y]of r){b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y)}
+  bb[0]=Math.min(bb[0],b[0]);bb[1]=Math.min(bb[1],b[1]);bb[2]=Math.max(bb[2],b[2]);bb[3]=Math.max(bb[3],b[3]);return{r,b,len:44+4+16*r.length}});
+ const sl=100+recs.reduce((s,r)=>s+8+r.len,0),xl=100+8*recs.length,shp=new DataView(new ArrayBuffer(sl)),shx=new DataView(new ArrayBuffer(xl));
+ for(const[dv,len]of[[shp,sl],[shx,xl]]){dv.setInt32(0,9994);dv.setInt32(24,len/2);dv.setInt32(28,1000,true);dv.setInt32(32,5,true);bb.forEach((v,i)=>dv.setFloat64(36+8*i,v,true))}
+ let o=100;recs.forEach((r,i)=>{shx.setInt32(100+8*i,o/2);shx.setInt32(104+8*i,r.len/2);shp.setInt32(o,i+1);shp.setInt32(o+4,r.len/2);let q=o+8;
+  shp.setInt32(q,5,true);r.b.forEach((v,j)=>shp.setFloat64(q+4+8*j,v,true));shp.setInt32(q+36,1,true);shp.setInt32(q+40,r.r.length,true);shp.setInt32(q+44,0,true);q+=48;
+  for(const[x,y]of r.r){shp.setFloat64(q,x,true);shp.setFloat64(q+8,y,true);q+=16}o+=8+r.len});
+ return[new Uint8Array(shp.buffer),new Uint8Array(shx.buffer)]}
+function dbf(rows,fields){const n=fields.length,hl=32+32*n+1,rl=1+fields.reduce((s,f)=>s+f[2],0),buf=new Uint8Array(hl+rl*rows.length+1),dv=new DataView(buf.buffer),d=new Date();
+ buf[0]=3;buf[1]=d.getFullYear()-1900;buf[2]=d.getMonth()+1;buf[3]=d.getDate();dv.setInt32(4,rows.length,true);dv.setInt16(8,hl,true);dv.setInt16(10,rl,true);
+ fields.forEach(([nm,t,len,dec],i)=>{const o=32+32*i;for(let j=0;j<nm.length;j++)buf[o+j]=nm.charCodeAt(j);buf[o+11]=t.charCodeAt(0);buf[o+16]=len;buf[o+17]=dec||0});buf[hl-1]=13;
+ rows.forEach((r,i)=>{let o=hl+i*rl;buf[o++]=32;for(const[nm,t,len,dec]of fields){const v=r[nm];let s;
+  if(t==="N"){s=v==null||!isFinite(v)?"":(+v).toFixed(dec||0);if(s.length>len)s=s.slice(0,len);s=s.padStart(len)}else s=String(v??"").normalize("NFKD").replace(/[^\x20-\x7e]/g,"").slice(0,len).padEnd(len);
+  for(let j=0;j<len;j++)buf[o+j]=s.charCodeAt(j);o+=len}});
+ buf[buf.length-1]=26;return buf}
+const PRJ='GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137.0,298.257223563]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]]';
+const USE_F={"Residential":"RES_SF","Retail":"RET_SF","Office":"OFF_SF","Flex / Industrial":"FLEX_SF","Civic":"CIV_SF"};
+const FLD={
+ bldg:[["APN","C",20],["ADDRESS","C",60],["RDA","C",60],["FLU_PROTO","C",40],["BLDG_NO","N",4],["FLOORS","N",3],["HEIGHT_FT","N",7,1],["FOOT_SF","N",10],["GFA_SF","N",12],["RES_SF","N",12],["RET_SF","N",12],["OFF_SF","N",12],["FLEX_SF","N",12],["CIV_SF","N",12],["HOMES","N",8],["JOBS","N",8],["GF_USE","C",20],["USE_STACK","C",200],["MKT_VAL","N",14],["TAX_YR","N",12]],
+ floor:[["APN","C",20],["RDA","C",60],["BLDG_NO","N",4],["FLOOR_NO","N",3],["USE","C",20],["BASE_FT","N",7,1],["TOP_FT","N",7,1],["FLOOR_SF","N",10]],
+ parcel:[["APN","C",20],["ADDRESS","C",60],["RDA","C",60],["FLU_PARCEL","C",40],["FLU_PROTO","C",40],["ACRES","N",10,3],["BLDGS","N",4],["GFA_SF","N",12],["FAR","N",7,2],["HOMES","N",8],["JOBS","N",8],["DU_AC","N",7,1],["SETBACK_FT","N",5],["SPACING_FT","N",5],["PARK_NEED","N",8],["PARK_BUILT","N",8],["MKT_VAL","N",14],["TAX_TODAY","N",12],["TAX_ADD","N",12]],
+ park:[["APN","C",20],["RDA","C",60],["STALLS","N",6]]};
+function scenarioFeatures(){const out={bldg:[],floor:[],parcel:[],park:[]};
+ for(const E of SCN.values()){const m=model(E),pa={APN:E.apn,ADDRESS:E.addr,RDA:E.area};
+  out.parcel.push({ring:E.ring,a:{...pa,FLU_PARCEL:E.pt,FLU_PROTO:E.flu,ACRES:m.lot/43560,BLDGS:E.bl.length,GFA_SF:m.gfa,FAR:m.far,HOMES:m.homes,JOBS:m.jobs,DU_AC:m.dens,SETBACK_FT:E.sb,SPACING_FT:E.gap,PARK_NEED:m.need,PARK_BUILT:SHOW.park?m.pk.stalls:0,MKT_VAL:Math.round(m.val),TAX_TODAY:Math.round(m.before),TAX_ADD:Math.round(m.tax-m.before)}});
+  E.bl.forEach((b,i)=>{const s=bstats(E,b),a={...pa,FLU_PROTO:E.flu,BLDG_NO:i+1,FLOORS:b.floors.length,HEIGHT_FT:s.h*3.28,FOOT_SF:Math.round(s.fa),GFA_SF:Math.round(s.gfa),HOMES:s.homes,JOBS:s.jobs,GF_USE:b.floors[0],USE_STACK:b.floors.join(" | "),MKT_VAL:Math.round(s.val),TAX_YR:Math.round(s.tax)};
+   for(const[u,f]of Object.entries(USE_F))a[f]=Math.round(s.sf[u]||0);const ring=rectLL(E,s.c);out.bldg.push({ring,a});
+   let z=0;b.floors.forEach((u,j)=>{const h=USES[u].m*3.28;out.floor.push({ring,a:{APN:E.apn,RDA:E.area,BLDG_NO:i+1,FLOOR_NO:j+1,USE:u,BASE_FT:z,TOP_FT:z+h,FLOOR_SF:Math.round(s.fa)}});z+=h})});
+  for(const L of m.pk.lots)out.park.push({ring:rectLL(E,L),a:{APN:E.apn,RDA:E.area,STALLS:L.n*2}})}
+ return out}
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+const stamp=()=>new Date().toISOString().slice(0,10).replace(/-/g,"");
+const README=`Mesa Redevelopment Scenario export (WGS 1984, feet for heights and areas)
+
+Mesa_Scenario_Buildings  one footprint per building. In an ArcGIS Pro local or global scene, set Extrusion to "Base Height" with HEIGHT_FT (feet).
+Mesa_Scenario_Floors     one footprint per floor. Extrude each floor from BASE_FT to TOP_FT and symbolize by USE for stacked mixed-use massing.
+Mesa_Scenario_Parcels    scenario totals per parcel (homes, jobs, FAR, parking, property tax).
+Mesa_Scenario_Parking    surface parking lots, when Surface Parking was on at export.
+
+All program, value and tax figures are sample planning assumptions for discussion, not a site plan.
+`;
+$("expShp").onclick=()=>{const F=scenarioFeatures(),enc=new TextEncoder(),files=[];
+ for(const[k,nm]of[["bldg","Mesa_Scenario_Buildings"],["floor","Mesa_Scenario_Floors"],["parcel","Mesa_Scenario_Parcels"],["park","Mesa_Scenario_Parking"]]){if(!F[k].length)continue;
+  const[shp,shx]=shpPolys(F[k].map(f=>f.ring));files.push({name:nm+".shp",data:shp},{name:nm+".shx",data:shx},{name:nm+".dbf",data:dbf(F[k].map(f=>f.a),FLD[k])},{name:nm+".prj",data:enc.encode(PRJ)},{name:nm+".cpg",data:enc.encode("UTF-8")})}
+ files.push({name:"README.txt",data:enc.encode(README)});download(zipStore(files),`Mesa_RDA_Scenario_${stamp()}.zip`);toast("Shapefile export downloaded")};
+$("expJson").onclick=()=>{const F=scenarioFeatures(),fc={type:"FeatureCollection",features:F.bldg.map(f=>({type:"Feature",properties:f.a,geometry:{type:"Polygon",coordinates:[sArea(f.ring)<0?f.ring.slice().reverse():f.ring]}}))};
+ download(new Blob([JSON.stringify(fc)],{type:"application/geo+json"}),`Mesa_RDA_Scenario_Buildings_${stamp()}.geojson`)};
+$("scnSave").onclick=()=>download(new Blob([JSON.stringify({type:"MesaRdaScenario",version:1,parcels:[...SCN.values()].map(ser)})],{type:"application/json"}),`Mesa_RDA_Scenario_${stamp()}.json`);
+$("scnOpen").onclick=()=>$("scnFile").click();
+$("scnFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const j=JSON.parse(await f.text());const n=SCN.size;restore(j.parcels||j);persist();CUR=null;catalyst();draw2D();toast(`Opened scenario: ${SCN.size} parcels (${SCN.size-n>=0?"+"+(SCN.size-n):SCN.size-n})`)}catch(err){toast("That file isn't a saved scenario",3500)}};
+draw2D();
+
+// 3D scene: every scenario parcel plus the one being edited
 let scene=null,sceneGL=null,sceneCtx=null,lastCam=null,osm=null;
 const OSM_SYM={type:"simple",symbol:{type:"mesh-3d",symbolLayers:[{type:"fill",material:{color:[238,236,230,1],colorMixMode:"replace"},edges:{type:"solid",color:[80,80,80,.5],size:.6}}]}};
 async function addOSM(map3d){for(const src of[{url:"https://basemaps3d.arcgis.com/arcgis/rest/services/OpenStreetMap3D_Buildings_v1/SceneServer"},{portalItem:{id:"ca0470dbbddb4db28bad74ed39949e25"}}]){
@@ -535,6 +666,17 @@ async function addOSM(map3d){for(const src of[{url:"https://basemaps3d.arcgis.co
 const PALM_H=[7,9,11];
 const PALM_TRUNK=PALM_H.map(h=>({type:"point-3d",symbolLayers:[{type:"object",resource:{primitive:"cylinder"},material:{color:[128,102,74]},height:h,width:.55,depth:.55,anchor:"bottom"}]}));
 const PALM_CROWN={type:"point-3d",symbolLayers:[{type:"object",resource:{primitive:"sphere"},material:{color:[96,78,52]},height:1.1,width:1.1,depth:1.1}].concat([0,1,2,3,4,5,6,7].map(i=>({type:"object",resource:{primitive:"cube"},material:{color:i%2?[84,138,56]:[62,112,44]},width:4.6,depth:.9,height:.14,heading:i*45+(i%2)*12,roll:i%2?-32:-22,anchor:"relative",anchorPosition:{x:-.5,y:0,z:0}})))};
+function drawEntry(E,cur){const m=model(E),site=new Graphic({geometry:{type:"polygon",rings:[E.ring],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:SHOW.green?[140,200,102,.8]:[217,208,189,.9],outline:{color:cur?[255,255,255,1]:[37,44,38,.9],width:cur?2.4:1.4}}});sceneCtx.add(site);
+ const stripes=[];for(const L of m.pk.lots){sceneCtx.add(new Graphic({geometry:{type:"polygon",rings:[rectLL(E,L)],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:[96,100,105,.97],outline:{color:[230,230,230,.9],width:.8}}}));
+  for(let i=0;i<=L.n;i++){const x=L.x+i*9;stripes.push([E.site.toLL(x,L.y),E.site.toLL(x,L.y+18)],[E.site.toLL(x,L.y+44),E.site.toLL(x,L.y+62)])}}
+ if(stripes.length)sceneCtx.add(new Graphic({geometry:{type:"polyline",paths:stripes,spatialReference:{wkid:4326}},symbol:{type:"simple-line",color:[255,255,255,.95],width:.7}}));
+ E.bl.forEach((b,i)=>{const c=fl(E,b),on=cur&&i===SEL;let z=0;
+  if(on)sceneCtx.add(new Graphic({geometry:{type:"polygon",rings:[rectLL(E,c,null,8)],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:[255,255,255,.35],outline:{color:[37,44,38,1],width:3}}}));
+  b.floors.forEach(u=>{const h=USES[u].m;sceneGL.add(new Graphic({geometry:{type:"polygon",hasZ:true,rings:[rectLL(E,c,z)],spatialReference:{wkid:4326}},attributes:{key:E.key,b:i},
+   symbol:{type:"polygon-3d",symbolLayers:[{type:"extrude",size:h-.15,material:{color:USES[u].c},edges:{type:"solid",color:on?[20,24,22,1]:[40,40,40,.45],size:on?1.6:.7}}]}}));z+=h})});
+ for(const[u,v,r]of m.trees){const[lo,la]=E.site.toLL(u,v),hi=Math.floor(r*3);sceneGL.add(new Graphic({geometry:{type:"point",longitude:lo,latitude:la,z:0},symbol:PALM_TRUNK[hi]}));
+  sceneGL.add(new Graphic({geometry:{type:"point",longitude:lo,latitude:la,z:PALM_H[hi]},symbol:PALM_CROWN}))}
+ return site}
 async function scene3d(p,m){$("iso").setAttribute("hidden","");$("scene").hidden=false;
  try{
   if(!scene){sceneGL=new GraphicsLayer({elevationInfo:{mode:"relative-to-ground"}});sceneCtx=new GraphicsLayer({elevationInfo:{mode:"on-the-ground"}});
@@ -542,40 +684,30 @@ async function scene3d(p,m){$("iso").setAttribute("hidden","");$("scene").hidden
    scene=new SceneView({container:"scene",map:new EsriMap({basemap:bm,layers:[sceneCtx,sceneGL]}),spatialReference:{wkid:102100},viewingMode:"local",
     camera:{position:{longitude:-111.838,latitude:33.436,z:600},tilt:60,heading:0},environment:{lighting:{type:"virtual"}},qualityProfile:"medium",popupEnabled:false});
    scene.ui.move("zoom","top-right");await scene.when();
-   scene.on("click",async e=>{try{const r=await scene.hitTest(e,{include:[sceneGL]});const h=r.results.find(x=>x.graphic&&x.graphic.attributes&&x.graphic.attributes.b!=null);if(h){CC.sel=h.graphic.attributes.b;catalyst()}}catch(_){}});
+   scene.on("click",async e=>{try{const r=await scene.hitTest(e,{include:[sceneGL]});const h=r.results.find(x=>x.graphic&&x.graphic.attributes&&x.graphic.attributes.b!=null);if(!h)return;const{key,b}=h.graphic.attributes;
+    if(CUR&&key===CUR.key){SEL=b;catalyst()}else goEntry(SCN.get(key),b)}catch(_){}});
    osm=await addOSM(scene.map);if(osm)catalyst()}
   sceneCtx.removeAll();sceneGL.removeAll();
   for(const a of S.records)sceneCtx.add(new Graphic({geometry:a.geom,symbol:{type:"simple-fill",color:[0,0,0,0],outline:{color:[255,255,255,.55],width:.6}}}));
-  const site=new Graphic({geometry:{type:"polygon",rings:[CC.site.ring],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:CC.show.green?[140,200,102,.8]:[217,208,189,.9],outline:{color:[255,255,255,1],width:2}}});sceneCtx.add(site);
-  const R4=(x,y,w,d)=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d],[x,y]].map(([u,v])=>CC.site.toLL(u,v));const stripes=[];
-  for(const L of m.pk.lots){sceneCtx.add(new Graphic({geometry:{type:"polygon",rings:[R4(L.x,L.y,L.w,L.d)],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:[96,100,105,.97],outline:{color:[230,230,230,.9],width:.8}}}));
-   for(let i=0;i<=L.n;i++){const x=L.x+i*9;stripes.push([CC.site.toLL(x,L.y),CC.site.toLL(x,L.y+18)],[CC.site.toLL(x,L.y+44),CC.site.toLL(x,L.y+62)])}}
-  if(stripes.length)sceneCtx.add(new Graphic({geometry:{type:"polyline",paths:stripes,spatialReference:{wkid:4326}},symbol:{type:"simple-line",color:[255,255,255,.95],width:.7}}));
-  if(osm)osm.filter=new SceneFilter({geometries:[site.geometry],spatialRelationship:"disjoint"});
-  const rect=(c,z,pad=0)=>[[c.x-pad,c.y-pad],[c.x+c.w+pad,c.y-pad],[c.x+c.w+pad,c.y+c.d+pad],[c.x-pad,c.y+c.d+pad],[c.x-pad,c.y-pad]].map(([u,v])=>z==null?CC.site.toLL(u,v):[...CC.site.toLL(u,v),z]);
-  CC.bl.forEach((b,i)=>{const c=fl(b),on=i===CC.sel;let z=0;
-   if(on)sceneCtx.add(new Graphic({geometry:{type:"polygon",rings:[rect(c,null,8)],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:[255,255,255,.35],outline:{color:[37,44,38,1],width:3}}}));
-   b.floors.forEach(u=>{const h=USES[u].m;sceneGL.add(new Graphic({geometry:{type:"polygon",hasZ:true,rings:[rect(c,z)],spatialReference:{wkid:4326}},attributes:{b:i},
-    symbol:{type:"polygon-3d",symbolLayers:[{type:"extrude",size:h-.15,material:{color:USES[u].c},edges:{type:"solid",color:on?[20,24,22,1]:[40,40,40,.45],size:on?1.6:.7}}]}}));z+=h})});
-  for(const[u,v,r]of m.trees){const[lo,la]=CC.site.toLL(u,v),hi=Math.floor(r*3);sceneGL.add(new Graphic({geometry:{type:"point",longitude:lo,latitude:la,z:0},symbol:PALM_TRUNK[hi]}));
-   sceneGL.add(new Graphic({geometry:{type:"point",longitude:lo,latitude:la,z:PALM_H[hi]},symbol:PALM_CROWN}))}
-  if(lastCam!==p.oid){lastCam=p.oid;await scene.goTo({target:[site,...sceneGL.graphics.toArray().filter(g=>g.attributes)],tilt:58,heading:30},{duration:900}).catch(()=>{});scene.goTo({zoom:scene.zoom-0.3},{duration:300}).catch(()=>{})}
+  const sites=[];for(const E of SCN.values())if(E!==CUR)sites.push(drawEntry(E,false));const site=drawEntry(CUR,true);sites.push(site);
+  if(osm)osm.filter=new SceneFilter({geometries:sites.map(g=>g.geometry),spatialRelationship:"disjoint"});
+  if(lastCam!==CUR.key){lastCam=CUR.key;await scene.goTo({target:[site,...sceneGL.graphics.toArray().filter(g=>g.attributes&&g.attributes.key===CUR.key)],tilt:58,heading:30},{duration:900}).catch(()=>{});scene.goTo({zoom:scene.zoom-0.3},{duration:300}).catch(()=>{})}
  }catch(err){console.error(err);S.sceneFail=true;$("sceneMsg").textContent="3D view isn't available on this device, so the sketch is shown instead.";$("sceneMsg").hidden=false;iso(m)}}
 
 // Sketch: one full-size isometric view of the concept on the real parcel shape
-function iso(m){$("scene").hidden=true;const s=$("iso");s.removeAttribute("hidden");const W=s.clientWidth,H=s.clientHeight;if(!W)return;
- const P=CC.site.P,cs=.866,sn=.5,ZF=3.28,pr=(u,v,z)=>[(u-v)*cs,(u+v)*sn-z];
+function iso(m){const E=CUR;$("scene").hidden=true;const s=$("iso");s.removeAttribute("hidden");const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const P=E.site.P,cs=.866,sn=.5,ZF=3.28,pr=(u,v,z)=>[(u-v)*cs,(u+v)*sn-z];
  const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(v=>Math.min(255,Math.round(v*f)));return`rgb(${c.join(",")})`};
- const pts=P.map(([u,v])=>pr(u,v,0));for(const b of CC.bl){const c=fl(b),h=b.floors.reduce((t,u)=>t+USES[u].m,0)*ZF;for(const[u,v]of[[c.x,c.y],[c.x+c.w,c.y],[c.x,c.y+c.d],[c.x+c.w,c.y+c.d]])pts.push(pr(u,v,h))}
+ const pts=P.map(([u,v])=>pr(u,v,0));for(const b of E.bl){const c=fl(E,b),h=b.floors.reduce((t,u)=>t+USES[u].m,0)*ZF;for(const[u,v]of[[c.x,c.y],[c.x+c.w,c.y],[c.x,c.y+c.d],[c.x+c.w,c.y+c.d]])pts.push(pr(u,v,h))}
  const X=pts.map(q=>q[0]),Y=pts.map(q=>q[1]),minX=Math.min(...X),maxX=Math.max(...X),minY=Math.min(...Y),maxY=Math.max(...Y),pad=28,top=46,bot=64;
  const k=Math.min((W-2*pad)/(maxX-minX||1),(H-top-bot)/(maxY-minY||1)),ox=(W-(maxX-minX)*k)/2-minX*k,oy=top+((H-top-bot)-(maxY-minY)*k)/2-minY*k;
  const Q=(u,v,z)=>{const[a,b]=pr(u,v,z);return(ox+a*k).toFixed(1)+","+(oy+b*k).toFixed(1)};
  const poly=(q,f,ex="")=>`<polygon points="${q.map(t=>Q(...t)).join(" ")}" fill="${f}" ${ex}/>`;
- let o=poly(P.map(([u,v])=>[u,v,0]),CC.show.green?"#bcd99a":"#e2dac8",'stroke="#fff" stroke-width="2"');
+ let o=poly(P.map(([u,v])=>[u,v,0]),SHOW.green?"#bcd99a":"#e2dac8",'stroke="#fff" stroke-width="2"');
  for(const L of m.pk.lots){o+=poly([[L.x,L.y,0],[L.x+L.w,L.y,0],[L.x+L.w,L.y+L.d,0],[L.x,L.y+L.d,0]],"#7d8186",'stroke="#e6e6e6" stroke-width=".6"');
   if(9*k>2.2){let st="";for(let i=0;i<=L.n;i++){const x=L.x+i*9;st+=`M${Q(x,L.y,0)}L${Q(x,L.y+18,0)}M${Q(x,L.y+44,0)}L${Q(x,L.y+62,0)}`}o+=`<path d="${st}" stroke="#fff" stroke-width=".7" opacity=".9" fill="none"/>`}}
  const items=[];
- CC.bl.forEach((b,i)=>{const c=fl(b),on=i===CC.sel;let g=`<g data-b="${i}" style="cursor:pointer">`;let z=0;const st=on?'stroke="#1f2a30" stroke-width="1.4"':'stroke="rgba(0,0,0,.28)" stroke-width=".6"';
+ E.bl.forEach((b,i)=>{const c=fl(E,b),on=i===SEL;let g=`<g data-b="${i}" style="cursor:pointer">`;let z=0;const st=on?'stroke="#1f2a30" stroke-width="1.4"':'stroke="rgba(0,0,0,.28)" stroke-width=".6"';
   if(on)g+=poly([[c.x-8,c.y-8,0],[c.x+c.w+8,c.y-8,0],[c.x+c.w+8,c.y+c.d+8,0],[c.x-8,c.y+c.d+8,0]],"rgba(255,255,255,.55)",'stroke="#1f2a30" stroke-width="1.6"');
   for(const u of b.floors){const h=USES[u].m*ZF,z1=z+h-.4,col=USES[u].c,{x,y,w,d}=c;
    g+=poly([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z1],[x,y+d,z1]],shade(col,.86),st)+poly([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z1],[x+w,y,z1]],shade(col,.7),st)+poly([[x,y,z1],[x+w,y,z1],[x+w,y+d,z1],[x,y+d,z1]],shade(col,1.05),st);z+=h}
@@ -587,10 +719,10 @@ function iso(m){$("scene").hidden=true;const s=$("iso");s.removeAttribute("hidde
   items.push({key:u+v,svg:sv+`" stroke="${r>.5?"#4f8a34":"#3f7329"}" stroke-width="${Math.max(1.3,tr*.32)}" fill="none" stroke-linecap="round"/>`})}
  items.sort((a,b)=>a.key-b.key);o+=items.map(t=>t.svg).join("");
  // north arrow: map north expressed in the rotated local frame
- const nu=Math.sin(CC.site.th),nv=Math.cos(CC.site.th),[na,nb]=pr(nu,nv,0),nl=Math.hypot(na,nb)||1,ax=W-34,ay=34,dx=na/nl*16,dy=nb/nl*16;
+ const nu=Math.sin(E.site.th),nv=Math.cos(E.site.th),[na,nb]=pr(nu,nv,0),nl=Math.hypot(na,nb)||1,ax=W-34,ay=34,dx=na/nl*16,dy=nb/nl*16;
  o+=`<g stroke="#1f2a30" stroke-width="2" fill="#1f2a30"><line x1="${ax-dx}" y1="${ay-dy}" x2="${ax+dx}" y2="${ay+dy}"/><circle cx="${ax+dx}" cy="${ay+dy}" r="3"/></g><text x="${ax+dx*1.7}" y="${ay+dy*1.7+4}" text-anchor="middle" font-size="12" font-weight="800" fill="#1f2a30">N</text>`;
- o+=`<text x="${pad}" y="26" font-size="15" font-weight="800" fill="#1f2a30">Catalyst Concept · ${CC.bl.length} Building${CC.bl.length>1?"s":""}</text>`;
- s.innerHTML=o;s.querySelectorAll("g[data-b]").forEach(g=>g.onclick=()=>{CC.sel=+g.dataset.b;catalyst()})}
+ o+=`<text x="${pad}" y="26" font-size="15" font-weight="800" fill="#1f2a30">Catalyst Concept · ${E.bl.length} Building${E.bl.length>1?"s":""}</text>`;
+ s.innerHTML=o;s.querySelectorAll("g[data-b]").forEach(g=>g.onclick=()=>{SEL=+g.dataset.b;catalyst()})}
 
 // ---------- events ----------
 const seg=(id,key,cb)=>$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{$(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));S[key]=b.dataset.v;cb(b.dataset.v)});
@@ -617,7 +749,7 @@ view.on("pointer-leave",()=>$("tip").hidden=true);
 // ---------- start ----------
 async function openArea(A){S.area=A;S.sel=null;S.selA=A;toast("Loading parcels…",0);drawAreas();
  try{S.records=await loadParcels(A)}catch(err){toast("");$("detail").innerHTML=`<div class="card"><b>Could not load parcels.</b><p class="note">${esc(err.message||err)}</p></div>`;console.error(err);return}
- toast("");scoreAll();buildLayer();screensUI();fillFind();legend();
+ toast("");scoreAll();buildLayer();draw2D();screensUI();fillFind();legend();
  const start=qs.get("apn");const first=start&&S.records.find(a=>a.apn===start);
  view.goTo(A.geom,{duration:600}).catch(()=>{});
  if(first)selectParcel(first,true);else selectArea(A,false)}
@@ -629,7 +761,7 @@ async function start(user){
  S.areas.sort((a,b)=>a.name.localeCompare(b.name));
  $("area").innerHTML=S.areas.map((A,i)=>`<option value="${i}">${esc(A.name)}</option>`).join("");
  const want=qs.get("area")||CONFIG.startArea,A=S.areas.find(A=>A.name===want)||S.areas[0];$("area").value=S.areas.indexOf(A);weightsUI();await openArea(A)}
-window.__S=S;window.__view=view;window.__selP=selectParcel;
+window.__S=S;window.__view=view;window.__selP=selectParcel;window.__SCN=SCN;
 if(CONFIG.local)start();
 else{
  const info=new OAuthInfo({appId:CONFIG.appId,portalUrl:CONFIG.portalUrl,popup:true,popupCallbackUrl:new URL("oauth-callback.html",location.href).href});
