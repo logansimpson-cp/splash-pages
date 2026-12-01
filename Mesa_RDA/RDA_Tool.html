@@ -95,6 +95,7 @@ aside h2{font-size:21px;font-weight:800;line-height:1.15;margin:2px 0 0}
 .row2{display:flex;gap:8px;margin:8px 0 12px;flex-wrap:wrap}
 .row2 .btn{padding:7px 11px;font-size:13.5px;min-height:36px}.btn:disabled{opacity:.45;cursor:default}
 .dims{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.dims input{font:inherit;font-size:14px;font-weight:400;padding:5px 8px;border:1px solid #c9cfd2;border-radius:4px}
+.toggles{display:flex;flex-wrap:wrap;gap:6px}.toggles label{display:flex;align-items:center;gap:6px;font-size:13.5px;border:1px solid #c9cfd2;border-radius:4px;padding:6px 10px;cursor:pointer;background:#fff}.toggles input{margin:0;width:16px;height:16px;accent-color:#252c26}
 .chips{display:flex;flex-wrap:wrap;gap:4px;max-height:96px;overflow:auto}
 .chips button{font:inherit;font-size:13px;min-width:34px;min-height:32px;border:1px solid #c9cfd2;border-radius:4px;background:#fff;color:var(--ink);cursor:pointer}
 .chips button[aria-pressed=true]{background:#252c26;border-color:#252c26;color:#fff;font-weight:700}
@@ -193,6 +194,8 @@ footer{padding-block:16px 26px;font-size:12.5px;color:var(--mute)}
       <div class="dims"><label class="fl" for="bw">Footprint Width (ft)<input type="number" id="bw" min="20" max="600" step="5"></label><label class="fl" for="bd">Footprint Depth (ft)<input type="number" id="bd" min="20" max="600" step="5"></label></div>
       <div class="sl"><label for="sb">Setback from Property Line <b id="sbV"></b></label><input type="range" id="sb" min="0" max="60" step="5"></div>
       <div class="sl"><label for="gap">Space Between Buildings <b id="gapV"></b></label><input type="range" id="gap" min="10" max="200" step="5"></div>
+      <h3 class="sub">Site Elements</h3>
+      <div class="toggles"><label><input type="checkbox" id="tTrees" checked> Palm Trees</label><label><input type="checkbox" id="tPark"> Surface Parking</label><label><input type="checkbox" id="tGreen" checked> Parks / Green Space</label></div>
       <h3 class="sub">Buildings</h3>
       <div class="chips" id="bchips" aria-label="Select a building"></div>
       <div class="row2"><button class="btn ghost" id="addB">Add Building</button><button class="btn ghost" id="rmB">Remove Building</button></div>
@@ -428,7 +431,7 @@ const FLU={
  "Industrial":{homes:false,cov:.45,unit:1000,w:160,d:320,sb:30,gap:80,floors:["Flex / Industrial"]},
  "Parks and Open Space":{homes:false,cov:.03,unit:1000,w:40,d:60,sb:30,gap:200,floors:["Civic"]},
  "Downtown":{homes:true,cov:.65,unit:850,w:100,d:200,sb:0,gap:40,floors:["Retail","Office",R,R,R,R,R]}};
-const CC={pid:null,flu:"Mixed Residential",w:60,d:160,sb:15,gap:40,bl:[],sel:0,site:null,L:null};
+const CC={show:{trees:true,park:false,green:true},pid:null,flu:"Mixed Residential",w:60,d:160,sb:15,gap:40,bl:[],sel:0,site:null,L:null};
 $("flu").innerHTML=Object.keys(FLU).map(k=>`<option>${k}</option>`).join("");
 const catP=()=>S.sel&&!S.sel.excl?S.sel:S.scored.find(a=>a.acres>=1)||S.scored[0];
 
@@ -472,7 +475,8 @@ function calc(p){const F=FLU[CC.flu],lot=CC.site.area,sf={};let foot=0,hm=0,st=0
  let jobs=0,val=homes*260000,tax=homes*260000*USES[R].ratio*.098;
  for(const[u,v]of Object.entries(sf))if(u!==R){jobs+=USES[u].sfJob?v/USES[u].sfJob:0;val+=v*USES[u].val;tax+=v*USES[u].val*USES[u].ratio*.098}
  const before=((p.land||0)+(p.impr||0))*.15*.098;
- return{lot,foot,cov:foot/lot,sf,gfa,far:gfa/lot,homes,dens:homes/(lot/43560),jobs:Math.round(jobs),val,tax,before,hm,st}}
+ const need=Math.round(homes*1.5+(sf.Retail||0)/250+(sf.Office||0)/300+(sf["Flex / Industrial"]||0)/1000+(sf.Civic||0)/400);
+ return{need,lot,foot,cov:foot/lot,sf,gfa,far:gfa/lot,homes,dens:homes/(lot/43560),jobs:Math.round(jobs),val,tax,before,hm,st}}
 function floorsUI(){const F=FLU[CC.flu],b=CC.bl[CC.sel],fs=b.floors;
  $("stackTitle").textContent=`Floor Stack: Building ${CC.sel+1} of ${CC.bl.length}`;
  $("bchips").innerHTML=CC.bl.map((x,i)=>`<button data-b="${i}" aria-pressed="${i===CC.sel}" title="Building ${i+1}: ${x.floors.length} floors">${i+1}</button>`).join("");
@@ -483,25 +487,36 @@ function floorsUI(){const F=FLU[CC.flu],b=CC.bl[CC.sel],fs=b.floors;
  $("rmB").disabled=CC.bl.length<2}
 function catalyst(){const p=catP();if(!p){$("catSub").textContent="No scored parcel selected.";return}
  if(CC.pid!==p.oid){CC.pid=p.oid;CC.site=siteOf(p);loadProto(p.pt)}
- const F=FLU[CC.flu],m=calc(p);floorsUI();
+ const F=FLU[CC.flu],m=calc(p);m.pk=CC.show.park?parking(m.need):{lots:[],stalls:0,cells:[]};m.trees=CC.show.trees?trees(m.pk.lots):[];floorsUI();
  $("sbV").textContent=CC.sb+" ft";$("gapV").textContent=CC.gap+" ft";
  const per=F.homes?Math.round(F.w*F.d*F.floors.filter(u=>u===R).length*.85/F.unit):0;
  $("fluNote").textContent=`${p.pt?`Parcel Future Land Use: ${p.pt}. `:""}Prototype building is ${F.w} × ${F.d} ft (${fmt(F.w*F.d)} sq ft footprint), ${F.floors.length} floor${F.floors.length>1?"s":""}, ${F.sb} ft setback and ${F.gap} ft between buildings${F.homes?`, about ${per} home${per===1?"":"s"} per building`:""}.${F.homes?"":" Homes are not part of this placetype, so Residential floors are off."}${CC.L.shrunk?" This parcel is too small for the full footprint, so the building is scaled down to fit.":""}`;
  $("catTitle").textContent=`Catalyst Concept: ${CC.flu} Prototype`;
  $("catSub").textContent=`${p.addr} · APN ${p.apn} · ${p.acres.toFixed(2)} ac · ${title(p.use||"")} · ${p.tier}, score ${p.score.toFixed(0)}. A massing study for discussion, not a site plan. Click a building to edit it.`;
  $("mix").innerHTML=`<div class="mixbar">${Object.entries(m.sf).map(([u,v])=>`<i title="${u}: ${fmt(v)} sq ft" style="flex:${v};background:${USES[u].c}"></i>`).join("")}</div><div class="note">${Object.entries(m.sf).map(([u,v])=>`${u} ${Math.round(v/m.gfa*100)}%`).join(" · ")}</div>`;
- $("outs").innerHTML=[[m.far.toFixed(2),"FAR Added"],[fmt(m.homes),"Homes Added"],[fmt(m.jobs),"Jobs Added"],[m.homes?Math.round(m.dens)+" du/ac":"–","Density"],[fmt(m.gfa),"Floor Area (Sq Ft)"],[`${CC.bl.length} · ${Math.round(m.cov*100)}%`,"Buildings · Site Coverage"],[`${m.st} · ${Math.round(m.hm*3.28)} ft`,"Tallest (Stories · Height)"],[money(m.tax-m.before)+"/yr","Property Tax Added"]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("");
- $("assump").textContent=`Sample assumptions for discussion: buildings are packed on the parcel inside a ${CC.sb} ft setback with ${CC.gap} ft between them; the ${Math.round((1-m.cov)*100)}% of the ${fmt(m.lot)} sq ft lot left unbuilt holds open space, parking and circulation (parking is not modeled). 85% of residential area is net livable; jobs at 1 per 450 sq ft retail, 300 office, 900 flex, 1,000 civic; $260K per home and $150 to $280 per commercial sq ft, for about ${money(m.val)} in market value; assessment ratios of 10% residential and 15% commercial at about $9.80 per $100. Existing buildings are assumed cleared, so added figures are totals. Today the parcel pays roughly ${money(m.before)}/yr.`;
- $("useLegend").innerHTML=Object.keys(USES).map(u=>`<span><i style="background:${USES[u].c}"></i>${u}</span>`).join("")+`<span><i style="background:#8cc866"></i>Open Space / Site</span>`+(osm&&!(S.vmode==="sketch"||S.sceneFail)?`<span><i style="background:#eeece6;border:1px solid #999"></i>Existing Buildings (OpenStreetMap)</span>`:"");
+ $("outs").innerHTML=[[m.far.toFixed(2),"FAR Added"],[fmt(m.homes),"Homes Added"],[fmt(m.jobs),"Jobs Added"],[m.homes?Math.round(m.dens)+" du/ac":"–","Density"],[fmt(m.gfa),"Floor Area (Sq Ft)"],[`${CC.bl.length} · ${Math.round(m.cov*100)}%`,"Buildings · Site Coverage"],[`${m.st} · ${Math.round(m.hm*3.28)} ft`,"Tallest (Stories · Height)"],[money(m.tax-m.before)+"/yr","Property Tax Added"],[CC.show.park?`${fmt(m.pk.stalls)} / ${fmt(m.need)}`:`${fmt(m.need)}`,CC.show.park?"Parking Stalls (Built / Needed)":"Parking Stalls Needed"]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("");
+ $("assump").textContent=`Sample assumptions for discussion: buildings are packed on the parcel inside a ${CC.sb} ft setback with ${CC.gap} ft between them; the ${Math.round((1-m.cov)*100)}% of the ${fmt(m.lot)} sq ft lot left unbuilt holds open space, parking and circulation. Parking demand assumes 1.5 stalls per home and 1 per 250 sq ft retail, 300 office, 1,000 flex and 400 civic; surface lots use 9 × 18 ft stalls on a 62 ft double-loaded aisle${CC.show.park&&m.pk.stalls<m.need?", and anything the open ground can't hold would need structured parking":""}. 85% of residential area is net livable; jobs at 1 per 450 sq ft retail, 300 office, 900 flex, 1,000 civic; $260K per home and $150 to $280 per commercial sq ft, for about ${money(m.val)} in market value; assessment ratios of 10% residential and 15% commercial at about $9.80 per $100. Existing buildings are assumed cleared, so added figures are totals. Today the parcel pays roughly ${money(m.before)}/yr.`;
+ $("useLegend").innerHTML=Object.keys(USES).map(u=>`<span><i style="background:${USES[u].c}"></i>${u}</span>`).join("")+(CC.show.green?`<span><i style="background:#8cc866"></i>Parks / Green Space</span>`:`<span><i style="background:#d9d0bd"></i>Open Site</span>`)+(CC.show.park?`<span><i style="background:#6f7378"></i>Surface Parking</span>`:"")+(CC.show.trees?`<span><i style="background:#4f8a34;border-radius:50%"></i>Palm Trees</span>`:"")+(osm&&!(S.vmode==="sketch"||S.sceneFail)?`<span><i style="background:#eeece6;border:1px solid #999"></i>Existing Buildings (OpenStreetMap)</span>`:"");
  if(S.vmode==="sketch"||S.sceneFail)iso(m);else scene3d(p,m)}
 // trees on open ground, away from buildings
-function trees(){const P=CC.site.P,xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),st=Math.max(32,Math.sqrt(CC.site.area/160)),out=[];let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+// surface parking: 62 ft double-loaded modules of 9 ft stall columns, nearest the buildings first, until demand is met
+function parking(need){const P=CC.site.P,xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),bs=CC.bl.map(fl),D=62,Wd=9,eg=Math.max(5,Math.min(CC.sb,10)),runs=[];
+ const ok=(x,y)=>pip(P,x,y)&&dEdge(P,x,y)>=eg;
+ for(let y=Math.min(...ys)+eg;y+D<=Math.max(...ys);y+=D+6){let run=null;
+  for(let x=Math.min(...xs)+eg;x+Wd<=Math.max(...xs);x+=Wd){const good=ok(x,y)&&ok(x+Wd,y)&&ok(x,y+D)&&ok(x+Wd,y+D)&&ok(x+Wd/2,y+D/2)&&!bs.some(c=>x<c.x+c.w+15&&x+Wd>c.x-15&&y<c.y+c.d+15&&y+D>c.y-15);
+   if(good){if(!run)run={x0:x,x1:x+Wd,y};else run.x1=x+Wd}else{if(run)runs.push(run);run=null}}if(run)runs.push(run)}
+ const dist=r=>Math.min(...bs.map(c=>Math.hypot((r.x0+r.x1)/2-(c.x+c.w/2),r.y+D/2-(c.y+c.d/2))));
+ const lots=[];let stalls=0;for(const r of runs.filter(r=>r.x1-r.x0>=27).sort((a,b)=>dist(a)-dist(b))){if(stalls>=need)break;const n=Math.round((r.x1-r.x0)/Wd),take=Math.min(n,Math.ceil((need-stalls)/2));
+  if(take<3&&n>=3)continue;lots.push({x:r.x0,y:r.y,w:take*Wd,d:D,n:take});stalls+=take*2}
+ return{lots,stalls}}
+function trees(lots=[]){const P=CC.site.P,xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),st=Math.max(45,Math.sqrt(CC.site.area/120)),out=[];let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
  const bs=CC.bl.map(fl);
  for(let y=Math.min(...ys)+st/2;y<Math.max(...ys);y+=st)for(let x=Math.min(...xs)+st/2;x<Math.max(...xs);x+=st){const a=x+(r()-.5)*st*.5,b=y+(r()-.5)*st*.5;
-  if(!pip(P,a,b)||dEdge(P,a,b)<6)continue;if(bs.some(c=>a>c.x-14&&a<c.x+c.w+14&&b>c.y-14&&b<c.y+c.d+14))continue;out.push([a,b])}
+  if(!pip(P,a,b)||dEdge(P,a,b)<6)continue;if(bs.some(c=>a>c.x-14&&a<c.x+c.w+14&&b>c.y-14&&b<c.y+c.d+14))continue;if(lots.some(c=>a>c.x-6&&a<c.x+c.w+6&&b>c.y-6&&b<c.y+c.d+6))continue;out.push([a,b,r()])}
  return out.slice(0,160)}
 $("flu").onchange=e=>{loadProto(e.target.value);catalyst()};
 $("addFloor").onclick=()=>{const fs=CC.bl[CC.sel].floors;if(fs.length>=15)return toast("15 floors is the limit for this sketch");const F=FLU[CC.flu],top=fs[fs.length-1];fs.push(top==="Retail"||top==="Civic"?(F.homes?R:"Office"):top);catalyst()};
+for(const[id,key]of[["tTrees","trees"],["tPark","park"],["tGreen","green"]])$(id).onchange=e=>{CC.show[key]=e.target.checked;catalyst()};
 $("allFloors").onclick=()=>{const fs=CC.bl[CC.sel].floors;CC.bl.forEach(b=>b.floors=fs.slice());catalyst()};
 $("resetProto").onclick=()=>{loadProto(CC.flu);catalyst()};
 $("addB").onclick=()=>{const used=new Set(CC.bl.map(b=>b.k)),k=CC.L.c.findIndex((_,i)=>!used.has(i));
@@ -516,7 +531,10 @@ let scene=null,sceneGL=null,sceneCtx=null,lastCam=null,osm=null;
 const OSM_SYM={type:"simple",symbol:{type:"mesh-3d",symbolLayers:[{type:"fill",material:{color:[238,236,230,1],colorMixMode:"replace"},edges:{type:"solid",color:[80,80,80,.5],size:.6}}]}};
 async function addOSM(map3d){for(const src of[{url:"https://basemaps3d.arcgis.com/arcgis/rest/services/OpenStreetMap3D_Buildings_v1/SceneServer"},{portalItem:{id:"ca0470dbbddb4db28bad74ed39949e25"}}]){
  try{const L=new SceneLayer({...src,title:"Existing Buildings (OpenStreetMap)",renderer:OSM_SYM,popupEnabled:false});await L.load();map3d.add(L,0);return L}catch(e){console.warn("OSM buildings unavailable",e)}}return null}
-const TREE_SYM={type:"point-3d",symbolLayers:[{type:"object",resource:{primitive:"cone"},material:{color:[78,128,56]},height:8,width:5,anchor:"bottom"}]};
+// low-poly desert palm: a slim trunk plus a crown of drooping fronds placed at the trunk top
+const PALM_H=[7,9,11];
+const PALM_TRUNK=PALM_H.map(h=>({type:"point-3d",symbolLayers:[{type:"object",resource:{primitive:"cylinder"},material:{color:[128,102,74]},height:h,width:.55,depth:.55,anchor:"bottom"}]}));
+const PALM_CROWN={type:"point-3d",symbolLayers:[{type:"object",resource:{primitive:"sphere"},material:{color:[96,78,52]},height:1.1,width:1.1,depth:1.1}].concat([0,1,2,3,4,5,6,7].map(i=>({type:"object",resource:{primitive:"cube"},material:{color:i%2?[84,138,56]:[62,112,44]},width:4.6,depth:.9,height:.14,heading:i*45+(i%2)*12,roll:i%2?-32:-22,anchor:"relative",anchorPosition:{x:-.5,y:0,z:0}})))};
 async function scene3d(p,m){$("iso").setAttribute("hidden","");$("scene").hidden=false;
  try{
   if(!scene){sceneGL=new GraphicsLayer({elevationInfo:{mode:"relative-to-ground"}});sceneCtx=new GraphicsLayer({elevationInfo:{mode:"on-the-ground"}});
@@ -528,14 +546,19 @@ async function scene3d(p,m){$("iso").setAttribute("hidden","");$("scene").hidden
    osm=await addOSM(scene.map);if(osm)catalyst()}
   sceneCtx.removeAll();sceneGL.removeAll();
   for(const a of S.records)sceneCtx.add(new Graphic({geometry:a.geom,symbol:{type:"simple-fill",color:[0,0,0,0],outline:{color:[255,255,255,.55],width:.6}}}));
-  const site=new Graphic({geometry:{type:"polygon",rings:[CC.site.ring],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:[140,200,102,.8],outline:{color:[255,255,255,1],width:2}}});sceneCtx.add(site);
+  const site=new Graphic({geometry:{type:"polygon",rings:[CC.site.ring],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:CC.show.green?[140,200,102,.8]:[217,208,189,.9],outline:{color:[255,255,255,1],width:2}}});sceneCtx.add(site);
+  const R4=(x,y,w,d)=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d],[x,y]].map(([u,v])=>CC.site.toLL(u,v));const stripes=[];
+  for(const L of m.pk.lots){sceneCtx.add(new Graphic({geometry:{type:"polygon",rings:[R4(L.x,L.y,L.w,L.d)],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:[96,100,105,.97],outline:{color:[230,230,230,.9],width:.8}}}));
+   for(let i=0;i<=L.n;i++){const x=L.x+i*9;stripes.push([CC.site.toLL(x,L.y),CC.site.toLL(x,L.y+18)],[CC.site.toLL(x,L.y+44),CC.site.toLL(x,L.y+62)])}}
+  if(stripes.length)sceneCtx.add(new Graphic({geometry:{type:"polyline",paths:stripes,spatialReference:{wkid:4326}},symbol:{type:"simple-line",color:[255,255,255,.95],width:.7}}));
   if(osm)osm.filter=new SceneFilter({geometries:[site.geometry],spatialRelationship:"disjoint"});
   const rect=(c,z,pad=0)=>[[c.x-pad,c.y-pad],[c.x+c.w+pad,c.y-pad],[c.x+c.w+pad,c.y+c.d+pad],[c.x-pad,c.y+c.d+pad],[c.x-pad,c.y-pad]].map(([u,v])=>z==null?CC.site.toLL(u,v):[...CC.site.toLL(u,v),z]);
   CC.bl.forEach((b,i)=>{const c=fl(b),on=i===CC.sel;let z=0;
    if(on)sceneCtx.add(new Graphic({geometry:{type:"polygon",rings:[rect(c,null,8)],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:[255,255,255,.35],outline:{color:[37,44,38,1],width:3}}}));
    b.floors.forEach(u=>{const h=USES[u].m;sceneGL.add(new Graphic({geometry:{type:"polygon",hasZ:true,rings:[rect(c,z)],spatialReference:{wkid:4326}},attributes:{b:i},
     symbol:{type:"polygon-3d",symbolLayers:[{type:"extrude",size:h-.15,material:{color:USES[u].c},edges:{type:"solid",color:on?[20,24,22,1]:[40,40,40,.45],size:on?1.6:.7}}]}}));z+=h})});
-  for(const[u,v]of trees())sceneGL.add(new Graphic({geometry:{type:"point",longitude:CC.site.toLL(u,v)[0],latitude:CC.site.toLL(u,v)[1],z:0},symbol:TREE_SYM}));
+  for(const[u,v,r]of m.trees){const[lo,la]=CC.site.toLL(u,v),hi=Math.floor(r*3);sceneGL.add(new Graphic({geometry:{type:"point",longitude:lo,latitude:la,z:0},symbol:PALM_TRUNK[hi]}));
+   sceneGL.add(new Graphic({geometry:{type:"point",longitude:lo,latitude:la,z:PALM_H[hi]},symbol:PALM_CROWN}))}
   if(lastCam!==p.oid){lastCam=p.oid;await scene.goTo({target:[site,...sceneGL.graphics.toArray().filter(g=>g.attributes)],tilt:58,heading:30},{duration:900}).catch(()=>{});scene.goTo({zoom:scene.zoom-0.3},{duration:300}).catch(()=>{})}
  }catch(err){console.error(err);S.sceneFail=true;$("sceneMsg").textContent="3D view isn't available on this device, so the sketch is shown instead.";$("sceneMsg").hidden=false;iso(m)}}
 
@@ -548,7 +571,9 @@ function iso(m){$("scene").hidden=true;const s=$("iso");s.removeAttribute("hidde
  const k=Math.min((W-2*pad)/(maxX-minX||1),(H-top-bot)/(maxY-minY||1)),ox=(W-(maxX-minX)*k)/2-minX*k,oy=top+((H-top-bot)-(maxY-minY)*k)/2-minY*k;
  const Q=(u,v,z)=>{const[a,b]=pr(u,v,z);return(ox+a*k).toFixed(1)+","+(oy+b*k).toFixed(1)};
  const poly=(q,f,ex="")=>`<polygon points="${q.map(t=>Q(...t)).join(" ")}" fill="${f}" ${ex}/>`;
- let o=poly(P.map(([u,v])=>[u,v,0]),"#bcd99a",'stroke="#fff" stroke-width="2"');
+ let o=poly(P.map(([u,v])=>[u,v,0]),CC.show.green?"#bcd99a":"#e2dac8",'stroke="#fff" stroke-width="2"');
+ for(const L of m.pk.lots){o+=poly([[L.x,L.y,0],[L.x+L.w,L.y,0],[L.x+L.w,L.y+L.d,0],[L.x,L.y+L.d,0]],"#7d8186",'stroke="#e6e6e6" stroke-width=".6"');
+  if(9*k>2.2){let st="";for(let i=0;i<=L.n;i++){const x=L.x+i*9;st+=`M${Q(x,L.y,0)}L${Q(x,L.y+18,0)}M${Q(x,L.y+44,0)}L${Q(x,L.y+62,0)}`}o+=`<path d="${st}" stroke="#fff" stroke-width=".7" opacity=".9" fill="none"/>`}}
  const items=[];
  CC.bl.forEach((b,i)=>{const c=fl(b),on=i===CC.sel;let g=`<g data-b="${i}" style="cursor:pointer">`;let z=0;const st=on?'stroke="#1f2a30" stroke-width="1.4"':'stroke="rgba(0,0,0,.28)" stroke-width=".6"';
   if(on)g+=poly([[c.x-8,c.y-8,0],[c.x+c.w+8,c.y-8,0],[c.x+c.w+8,c.y+c.d+8,0],[c.x-8,c.y+c.d+8,0]],"rgba(255,255,255,.55)",'stroke="#1f2a30" stroke-width="1.6"');
@@ -556,7 +581,10 @@ function iso(m){$("scene").hidden=true;const s=$("iso");s.removeAttribute("hidde
    g+=poly([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z1],[x,y+d,z1]],shade(col,.86),st)+poly([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z1],[x+w,y,z1]],shade(col,.7),st)+poly([[x,y,z1],[x+w,y,z1],[x+w,y+d,z1],[x,y+d,z1]],shade(col,1.05),st);z+=h}
   items.push({key:c.x+c.w+c.y+c.d,svg:g+"</g>"})});
  const tr=Math.max(2.5,Math.min(9,12*k));
- for(const[u,v]of trees()){const[a,b]=Q(u,v,0).split(",").map(Number);items.push({key:u+v,svg:`<rect x="${a-1}" y="${b-tr*1.3}" width="2" height="${tr*1.3}" fill="#6b5a44"/><circle cx="${a}" cy="${b-tr*1.5}" r="${tr}" fill="#5f9434" stroke="rgba(0,0,0,.15)"/>`})}
+ for(const[u,v,r]of m.trees){const[a,b]=Q(u,v,0).split(",").map(Number),h=tr*(2.2+r*1.4),tx=a+tr*.25,ty=b-h,fr=tr*1.25;
+  let sv=`<path d="M${a},${b} Q${a+tr*.35},${b-h/2} ${tx},${ty}" stroke="#7a6248" stroke-width="${Math.max(1.2,tr*.28)}" fill="none" stroke-linecap="round"/><path d="`;
+  for(let i=0;i<8;i++){const t=i/8*Math.PI*2+r,dx=Math.cos(t)*fr,dy=Math.sin(t)*fr*.5;sv+=`M${tx},${ty} Q${(tx+dx*.6).toFixed(1)},${(ty+dy*.6-fr*.35).toFixed(1)} ${(tx+dx).toFixed(1)},${(ty+dy+fr*.3).toFixed(1)}`}
+  items.push({key:u+v,svg:sv+`" stroke="${r>.5?"#4f8a34":"#3f7329"}" stroke-width="${Math.max(1.3,tr*.32)}" fill="none" stroke-linecap="round"/>`})}
  items.sort((a,b)=>a.key-b.key);o+=items.map(t=>t.svg).join("");
  // north arrow: map north expressed in the rotated local frame
  const nu=Math.sin(CC.site.th),nv=Math.cos(CC.site.th),[na,nb]=pr(nu,nv,0),nl=Math.hypot(na,nb)||1,ax=W-34,ay=34,dx=na/nl*16,dy=nb/nl*16;
