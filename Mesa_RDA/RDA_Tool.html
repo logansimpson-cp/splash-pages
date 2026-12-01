@@ -563,7 +563,7 @@ function catalyst(){const p=catP();if(!p){$("catSub").textContent="No scored par
  $("assump").textContent=`Sample assumptions for discussion: buildings are packed on the parcel inside a ${E.sb} ft setback with ${E.gap} ft between them; the ${Math.round((1-m.cov)*100)}% of the ${fmt(m.lot)} sq ft lot left unbuilt holds open space, parking and circulation. Parking demand assumes 1.5 stalls per home and 1 per 250 sq ft retail, 300 office, 1,000 flex and 400 civic; surface lots use 9 × 18 ft stalls on a 62 ft double-loaded aisle${SHOW.park&&m.pk.stalls<m.need?", and anything the open ground can't hold would need structured parking":""}. 85% of residential area is net livable; jobs at 1 per 450 sq ft retail, 300 office, 900 flex, 1,000 civic; $260K per home and $150 to $280 per commercial sq ft, for about ${money(m.val)} in market value; assessment ratios of 10% residential and 15% commercial at about $9.80 per $100. Existing buildings are assumed cleared, so added figures are totals. Today the parcel pays roughly ${money(m.before)}/yr.`;
  $("useLegend").innerHTML=Object.keys(USES).map(u=>`<span><i style="background:${USES[u].c}"></i>${u}</span>`).join("")+(SHOW.green?`<span><i style="background:#8cc866"></i>Parks / Green Space</span>`:`<span><i style="background:#d9d0bd"></i>Open Site</span>`)+(SHOW.park?`<span><i style="background:#6f7378"></i>Surface Parking</span>`:"")+(SHOW.trees?`<span><i style="background:#4f8a34;border-radius:50%"></i>Palm Trees</span>`:"")+(osm&&!(S.vmode==="sketch"||S.sceneFail)?`<span><i style="background:#eeece6;border:1px solid #999"></i>Existing Buildings (OpenStreetMap)</span>`:"");
  scnUI();
- if(S.vmode==="sketch"||S.sceneFail)iso(m);else scene3d(p,m)}
+ if(S.vmode==="sketch"||S.sceneFail)iso(m);else{cancelAnimationFrame(window.__sr);window.__sr=requestAnimationFrame(()=>scene3d(p,m))}}
 
 // ---- scenario panel ----
 function scnUI(){const all=[...SCN.values()],here=S.area?all.filter(E=>E.area===S.area.name):[];let t={b:0,h:0,j:0,g:0,ac:0,tx:0};
@@ -587,7 +587,7 @@ $("scnDel").onclick=()=>removeEntry(CUR.key);
 $("scnClear").onclick=e=>{const b=e.currentTarget;if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Click Again to Clear All";setTimeout(()=>{b.dataset.arm="";b.textContent="Clear Scenario"},4000);return}
  b.dataset.arm="";b.textContent="Clear Scenario";SCN.clear();persist();CUR=null;catalyst();draw2D()};
 $("scnZoom").onclick=()=>{const g=[...SCN.values()].map(E=>({type:"polygon",rings:[E.ring],spatialReference:{wkid:4326}}));if(!g.length)return;
- if(scene&&!(S.vmode==="sketch"||S.sceneFail))scene.goTo({target:g,tilt:55},{duration:900}).then(()=>scene.goTo({zoom:scene.zoom-0.4},{duration:300})).catch(()=>{});view.goTo(g,{duration:700}).catch(()=>{})};
+ if(scene&&!(S.vmode==="sketch"||S.sceneFail))scene.goTo({target:g,tilt:55},{duration:900}).then(()=>scene.goTo({zoom:scene.zoom-0.7},{duration:300})).catch(()=>{});view.goTo(g,{duration:700}).catch(()=>{})};
 
 // ---- catalyst edit events (each edit saves the parcel to the scenario) ----
 $("flu").onchange=e=>{loadProto(CUR,e.target.value);commit()};
@@ -676,31 +676,38 @@ async function addOSM(map3d){for(const src of[{url:"https://basemaps3d.arcgis.co
 const PALM_H=[7,9,11];
 const PALM_TRUNK=PALM_H.map(h=>({type:"point-3d",symbolLayers:[{type:"object",resource:{primitive:"cylinder"},material:{color:[128,102,74]},height:h,width:.55,depth:.55,anchor:"bottom"}]}));
 const PALM_CROWN={type:"point-3d",symbolLayers:[{type:"object",resource:{primitive:"sphere"},material:{color:[96,78,52]},height:1.1,width:1.1,depth:1.1}].concat([0,1,2,3,4,5,6,7].map(i=>({type:"object",resource:{primitive:"cube"},material:{color:i%2?[84,138,56]:[62,112,44]},width:4.6,depth:.9,height:.14,heading:i*45+(i%2)*12,roll:i%2?-32:-22,anchor:"relative",anchorPosition:{x:-.5,y:0,z:0}})))};
-function drawEntry(E,cur){const m=model(E),site=new Graphic({geometry:{type:"polygon",rings:[E.ring],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:SHOW.green?[140,200,102,.8]:[217,208,189,.9],outline:{color:cur?[255,255,255,1]:[37,44,38,.9],width:cur?2.4:1.4}}});sceneCtx.add(site);
- const stripes=[];for(const L of m.pk.lots){sceneCtx.add(new Graphic({geometry:{type:"polygon",rings:[rectLL(E,L)],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:[96,100,105,.97],outline:{color:[230,230,230,.9],width:.8}}}));
-  for(let i=0;i<=L.n;i++){const x=L.x+i*9;stripes.push([E.site.toLL(x,L.y),E.site.toLL(x,L.y+18)],[E.site.toLL(x,L.y+44),E.site.toLL(x,L.y+62)])}}
- if(stripes.length)sceneCtx.add(new Graphic({geometry:{type:"polyline",paths:stripes,spatialReference:{wkid:4326}},symbol:{type:"simple-line",color:[255,255,255,.95],width:.7}}));
+// Draw one concept into arrays (added in one batch). Other scenario parcels use a lighter version:
+// stacked runs of the same use become one block, palms are capped, and there's no selection outline.
+const OTHER_PALMS=40;
+function drawEntry(E,cur,G,C){const m=model(E),site=new Graphic({geometry:{type:"polygon",rings:[E.ring],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:SHOW.green?[140,200,102,.8]:[217,208,189,.9],outline:{color:cur?[255,255,255,1]:[37,44,38,.9],width:cur?2.4:1.4}}});C.push(site);
+ const stripes=[];for(const L of m.pk.lots){C.push(new Graphic({geometry:{type:"polygon",rings:[rectLL(E,L)],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:[96,100,105,.97],outline:{color:[230,230,230,.9],width:.8}}}));
+  if(cur)for(let i=0;i<=L.n;i++){const x=L.x+i*9;stripes.push([E.site.toLL(x,L.y),E.site.toLL(x,L.y+18)],[E.site.toLL(x,L.y+44),E.site.toLL(x,L.y+62)])}}
+ if(stripes.length)C.push(new Graphic({geometry:{type:"polyline",paths:stripes,spatialReference:{wkid:4326}},symbol:{type:"simple-line",color:[255,255,255,.95],width:.7}}));
  E.bl.forEach((b,i)=>{const c=fl(E,b),on=cur&&i===SEL;let z=0;
-  if(on)sceneCtx.add(new Graphic({geometry:{type:"polygon",rings:[rectLL(E,c,null,8)],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:[255,255,255,.35],outline:{color:[37,44,38,1],width:3}}}));
-  b.floors.forEach(u=>{const h=USES[u].m;sceneGL.add(new Graphic({geometry:{type:"polygon",hasZ:true,rings:[rectLL(E,c,z)],spatialReference:{wkid:4326}},attributes:{key:E.key,b:i},
-   symbol:{type:"polygon-3d",symbolLayers:[{type:"extrude",size:h-.15,material:{color:USES[u].c},edges:{type:"solid",color:on?[20,24,22,1]:[40,40,40,.45],size:on?1.6:.7}}]}}));z+=h})});
- for(const[u,v,r]of m.trees){const[lo,la]=E.site.toLL(u,v),hi=Math.floor(r*3);sceneGL.add(new Graphic({geometry:{type:"point",longitude:lo,latitude:la,z:0},symbol:PALM_TRUNK[hi]}));
-  sceneGL.add(new Graphic({geometry:{type:"point",longitude:lo,latitude:la,z:PALM_H[hi]},symbol:PALM_CROWN}))}
+  if(on)C.push(new Graphic({geometry:{type:"polygon",rings:[rectLL(E,c,null,8)],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:[255,255,255,.35],outline:{color:[37,44,38,1],width:3}}}));
+  const runs=[];for(const u of b.floors){const h=USES[u].m,last=runs[runs.length-1];if(!cur&&last&&last.u===u)last.h+=h;else runs.push({u,h})}
+  for(const{u,h}of runs){G.push(new Graphic({geometry:{type:"polygon",hasZ:true,rings:[rectLL(E,c,z)],spatialReference:{wkid:4326}},attributes:{key:E.key,b:i},
+   symbol:{type:"polygon-3d",symbolLayers:[{type:"extrude",size:h-.15,material:{color:USES[u].c},edges:{type:"solid",color:on?[20,24,22,1]:[40,40,40,.45],size:on?1.6:.7}}]}}));z+=h}});
+ const tr=cur?m.trees:m.trees.filter((_,i)=>i%Math.max(1,Math.ceil(m.trees.length/OTHER_PALMS))===0);
+ for(const[u,v,r]of tr){const[lo,la]=E.site.toLL(u,v),hi=Math.floor(r*3);G.push(new Graphic({geometry:{type:"point",longitude:lo,latitude:la,z:0},symbol:PALM_TRUNK[hi]}),new Graphic({geometry:{type:"point",longitude:lo,latitude:la,z:PALM_H[hi]},symbol:PALM_CROWN}))}
  return site}
+let sceneOth=null,sceneOthCtx=null,sceneRec=null,othSig="",othSites=[],recRef=null;
 async function scene3d(p,m){$("iso").setAttribute("hidden","");$("scene").hidden=false;
  try{
-  if(!scene){sceneGL=new GraphicsLayer({elevationInfo:{mode:"relative-to-ground"}});sceneCtx=new GraphicsLayer({elevationInfo:{mode:"on-the-ground"}});
+  if(!scene){sceneGL=new GraphicsLayer({elevationInfo:{mode:"relative-to-ground"}});sceneCtx=new GraphicsLayer({elevationInfo:{mode:"on-the-ground"}});sceneOth=new GraphicsLayer({elevationInfo:{mode:"relative-to-ground"}});sceneOthCtx=new GraphicsLayer({elevationInfo:{mode:"on-the-ground"}});sceneRec=new GraphicsLayer({elevationInfo:{mode:"on-the-ground"}});
    const bm=tileBM("imagery3d",[AGO+"World_Imagery/MapServer",AGO+"Reference/World_Transportation/MapServer"]);
-   scene=new SceneView({container:"scene",map:new EsriMap({basemap:bm,layers:[sceneCtx,sceneGL]}),spatialReference:{wkid:102100},viewingMode:"local",
+   scene=new SceneView({container:"scene",map:new EsriMap({basemap:bm,layers:[sceneRec,sceneOthCtx,sceneCtx,sceneOth,sceneGL]}),spatialReference:{wkid:102100},viewingMode:"local",
     camera:{position:{longitude:-111.838,latitude:33.436,z:600},tilt:60,heading:0},environment:{lighting:{type:"virtual"}},qualityProfile:"medium",popupEnabled:false});
    scene.ui.move("zoom","top-right");await scene.when();
-   scene.on("click",async e=>{try{const r=await scene.hitTest(e,{include:[sceneGL]});const h=r.results.find(x=>x.graphic&&x.graphic.attributes&&x.graphic.attributes.b!=null);if(!h)return;const{key,b}=h.graphic.attributes;
+   scene.on("click",async e=>{try{const r=await scene.hitTest(e,{include:[sceneGL,sceneOth]});const h=r.results.find(x=>x.graphic&&x.graphic.attributes&&x.graphic.attributes.b!=null);if(!h)return;const{key,b}=h.graphic.attributes;
     if(CUR&&key===CUR.key){SEL=b;catalyst()}else goEntry(SCN.get(key),b)}catch(_){}});
    osm=await addOSM(scene.map);if(osm)catalyst()}
-  sceneCtx.removeAll();sceneGL.removeAll();
-  for(const a of S.records)sceneCtx.add(new Graphic({geometry:a.geom,symbol:{type:"simple-fill",color:[0,0,0,0],outline:{color:[255,255,255,.55],width:.6}}}));
-  const sites=[];for(const E of SCN.values())if(E!==CUR)sites.push(drawEntry(E,false));const site=drawEntry(CUR,true);sites.push(site);
-  if(osm)osm.filter=new SceneFilter({geometries:sites.map(g=>g.geometry),spatialRelationship:"disjoint"});
+  // parcel lines only change with the area; other scenario parcels only when they (or the site toggles) change
+  if(recRef!==S.records){recRef=S.records;sceneRec.removeAll();sceneRec.addMany(S.records.map(a=>new Graphic({geometry:a.geom,symbol:{type:"simple-fill",color:[0,0,0,0],outline:{color:[255,255,255,.55],width:.6}}})))}
+  const others=[...SCN.values()].filter(E=>E!==CUR),sig=others.map(E=>E.key+model(E).sig).join("|");
+  if(sig!==othSig){othSig=sig;const G=[],C=[];othSites=others.map(E=>drawEntry(E,false,G,C));sceneOth.removeAll();sceneOthCtx.removeAll();sceneOth.addMany(G);sceneOthCtx.addMany(C)}
+  const G=[],C=[],site=drawEntry(CUR,true,G,C);sceneGL.removeAll();sceneCtx.removeAll();sceneGL.addMany(G);sceneCtx.addMany(C);
+  if(osm)osm.filter=new SceneFilter({geometries:othSites.concat(site).map(g=>g.geometry),spatialRelationship:"disjoint"});
   if(lastCam!==CUR.key){lastCam=CUR.key;await scene.goTo({target:[site,...sceneGL.graphics.toArray().filter(g=>g.attributes&&g.attributes.key===CUR.key)],tilt:58,heading:30},{duration:900}).catch(()=>{});scene.goTo({zoom:scene.zoom-0.3},{duration:300}).catch(()=>{})}
  }catch(err){console.error(err);S.sceneFail=true;$("sceneMsg").textContent="3D view isn't available on this device, so the sketch is shown instead.";$("sceneMsg").hidden=false;iso(m)}}
 
