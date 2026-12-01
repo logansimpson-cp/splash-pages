@@ -93,6 +93,11 @@ aside h2{font-size:21px;font-weight:800;line-height:1.15;margin:2px 0 0}
 .floor button{font:inherit;font-size:18px;line-height:1;border:1px solid var(--line);background:#fff;border-radius:4px;height:32px;cursor:pointer;color:var(--mute)}
 .floor button:disabled{opacity:.35;cursor:default}
 .row2{display:flex;gap:8px;margin:8px 0 12px;flex-wrap:wrap}
+.row2 .btn{padding:7px 11px;font-size:13.5px;min-height:36px}.btn:disabled{opacity:.45;cursor:default}
+.dims{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.dims input{font:inherit;font-size:14px;font-weight:400;padding:5px 8px;border:1px solid #c9cfd2;border-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;max-height:96px;overflow:auto}
+.chips button{font:inherit;font-size:13px;min-width:34px;min-height:32px;border:1px solid #c9cfd2;border-radius:4px;background:#fff;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:#252c26;border-color:#252c26;color:#fff;font-weight:700}
 .mixbar{display:flex;height:14px;border-radius:3px;overflow:hidden;gap:2px;margin:4px 0}
 .sl{display:grid;gap:2px;margin-bottom:10px}
 .sl label{display:flex;justify-content:space-between;font-size:13.5px;gap:8px}
@@ -180,15 +185,20 @@ footer{padding-block:16px 26px;font-size:12.5px;color:var(--mute)}
   <div class="cathead"><div><h2 id="catTitle">Catalyst Concept</h2><div class="note" id="catSub"></div></div>
     <span class="seg" id="vmode"><button data-v="3d" aria-pressed="true">3D Map</button><button data-v="sketch" aria-pressed="false">Sketch</button></span></div>
   <div class="cat">
-    <div class="fig" id="isoFig"><div id="scene"></div><svg id="iso" hidden aria-label="Before and after massing sketch"></svg><div class="scenemsg" id="sceneMsg" hidden></div>
+    <div class="fig" id="isoFig"><div id="scene"></div><svg id="iso" hidden aria-label="Catalyst concept massing sketch"></svg><div class="scenemsg" id="sceneMsg" hidden></div>
       <div class="uselegend" id="useLegend"></div></div>
     <div>
       <label class="fl" for="flu">Future Land Use Prototype <select id="flu"></select></label>
       <div class="note" id="fluNote"></div>
-      <h3 class="sub">Floor Stack</h3>
+      <div class="dims"><label class="fl" for="bw">Footprint Width (ft)<input type="number" id="bw" min="20" max="600" step="5"></label><label class="fl" for="bd">Footprint Depth (ft)<input type="number" id="bd" min="20" max="600" step="5"></label></div>
+      <div class="sl"><label for="sb">Setback from Property Line <b id="sbV"></b></label><input type="range" id="sb" min="0" max="60" step="5"></div>
+      <div class="sl"><label for="gap">Space Between Buildings <b id="gapV"></b></label><input type="range" id="gap" min="10" max="200" step="5"></div>
+      <h3 class="sub">Buildings</h3>
+      <div class="chips" id="bchips" aria-label="Select a building"></div>
+      <div class="row2"><button class="btn ghost" id="addB">Add Building</button><button class="btn ghost" id="rmB">Remove Building</button></div>
+      <h3 class="sub" id="stackTitle">Floor Stack</h3>
       <div class="floors" id="floors"></div>
-      <div class="row2"><button class="btn ghost" id="addFloor">Add Floor</button><button class="btn ghost" id="resetProto">Reset to Prototype</button></div>
-      <div class="sl"><label for="open">Open Space / Park <b id="openV"></b></label><input type="range" id="open" min="0" max="70" step="5" value="15"></div>
+      <div class="row2"><button class="btn ghost" id="addFloor">Add Floor</button><button class="btn ghost" id="allFloors">Apply to All Buildings</button><button class="btn ghost" id="resetProto">Reset to Prototype</button></div>
       <div class="mix" id="mix"></div>
       <div class="outs" id="outs"></div>
       <div class="note" id="assump"></div>
@@ -404,89 +414,155 @@ function fillFind(){$("findlist").innerHTML=S.records.slice(0,600).map(a=>`<opti
 const USES={"Residential":{c:"#f2b25c",m:3.2,sfJob:0,val:0,ratio:.10},"Retail":{c:"#e5616a",m:4.6,sfJob:450,val:240,ratio:.15},"Office":{c:"#9b6fd0",m:4.0,sfJob:300,val:280,ratio:.15},
  "Flex / Industrial":{c:"#a3a6aa",m:7.0,sfJob:900,val:150,ratio:.15},"Civic":{c:"#4fb3a9",m:4.6,sfJob:1000,val:0,ratio:0}};
 const R="Residential";
+// Building prototype per placetype: footprint w x d (ft), setback sb (ft) from the property line, gap (ft) between buildings, max site coverage cov
 const FLU={
- "Rural Residential":{homes:true,cov:.06,open:.4,unit:2600,floors:[R]},
- "Traditional Residential":{homes:true,cov:.25,open:.15,unit:2200,floors:[R,R]},
- "Mixed Residential":{homes:true,cov:.35,open:.15,unit:1300,floors:[R,R,R]},
- "Urban Residential":{homes:true,cov:.45,open:.1,unit:1000,floors:[R,R,R,R]},
- "Neighborhood Center":{homes:true,cov:.45,open:.15,unit:1000,floors:["Retail",R,R]},
- "Urban Center":{homes:true,cov:.6,open:.1,unit:900,floors:["Retail","Office",R,R,R,R]},
- "Regional Center":{homes:true,cov:.5,open:.1,unit:950,floors:["Retail","Retail","Office","Office",R,R]},
- "Local Employment Center":{homes:false,cov:.45,open:.1,unit:1000,floors:["Flex / Industrial","Office"]},
- "Regional Employment Center":{homes:false,cov:.4,open:.15,unit:1000,floors:["Retail","Office","Office","Office","Office"]},
- "Industrial":{homes:false,cov:.5,open:.05,unit:1000,floors:["Flex / Industrial"]},
- "Parks and Open Space":{homes:false,cov:.04,open:.85,unit:1000,floors:["Civic"]},
- "Downtown":{homes:true,cov:.75,open:.05,unit:850,floors:["Retail","Office",R,R,R,R,R]}};
-const CC={pid:null,flu:"Mixed Residential",floors:[],open:.15};
+ "Rural Residential":{homes:true,cov:.06,unit:2550,w:50,d:60,sb:30,gap:120,floors:[R]},
+ "Traditional Residential":{homes:true,cov:.25,unit:3740,w:40,d:55,sb:20,gap:20,floors:[R,R]},
+ "Mixed Residential":{homes:true,cov:.35,unit:1300,w:60,d:160,sb:15,gap:40,floors:[R,R,R]},
+ "Urban Residential":{homes:true,cov:.45,unit:1000,w:65,d:220,sb:10,gap:50,floors:[R,R,R,R]},
+ "Neighborhood Center":{homes:true,cov:.4,unit:1000,w:70,d:180,sb:15,gap:50,floors:["Retail",R,R]},
+ "Urban Center":{homes:true,cov:.5,unit:900,w:90,d:220,sb:10,gap:60,floors:["Retail","Office",R,R,R,R]},
+ "Regional Center":{homes:true,cov:.45,unit:950,w:120,d:240,sb:20,gap:70,floors:["Retail","Retail","Office","Office",R,R]},
+ "Local Employment Center":{homes:false,cov:.4,unit:1000,w:100,d:200,sb:25,gap:60,floors:["Flex / Industrial","Office"]},
+ "Regional Employment Center":{homes:false,cov:.35,unit:1000,w:100,d:160,sb:25,gap:80,floors:["Retail","Office","Office","Office","Office"]},
+ "Industrial":{homes:false,cov:.45,unit:1000,w:160,d:320,sb:30,gap:80,floors:["Flex / Industrial"]},
+ "Parks and Open Space":{homes:false,cov:.03,unit:1000,w:40,d:60,sb:30,gap:200,floors:["Civic"]},
+ "Downtown":{homes:true,cov:.65,unit:850,w:100,d:200,sb:0,gap:40,floors:["Retail","Office",R,R,R,R,R]}};
+const CC={pid:null,flu:"Mixed Residential",w:60,d:160,sb:15,gap:40,bl:[],sel:0,site:null,L:null};
 $("flu").innerHTML=Object.keys(FLU).map(k=>`<option>${k}</option>`).join("");
 const catP=()=>S.sel&&!S.sel.excl?S.sel:S.scored.find(a=>a.acres>=1)||S.scored[0];
-function loadProto(name){const F=FLU[name]||FLU["Mixed Residential"];CC.flu=FLU[name]?name:"Mixed Residential";CC.floors=F.floors.slice();CC.open=F.open;$("flu").value=CC.flu;$("open").value=Math.round(CC.open*100)}
-function calc(p){const F=FLU[CC.flu],lot=Math.max(p.acres,.1)*43560,fp=Math.min(F.cov,Math.max(.02,1-CC.open-.12)),fpsf=lot*fp,sf={};
- for(const u of CC.floors)sf[u]=(sf[u]||0)+fpsf;const gfa=Object.values(sf).reduce((s,v)=>s+v,0),res=sf[R]||0,homes=Math.round(res*.85/F.unit);
+
+// ---- site geometry in local feet, rotated so the longest parcel edge runs along u ----
+const FT=364000;
+function ringOf(p){const rs=p.geom.rings;let best=rs[0],ba=0;for(const r of rs){let a=0;for(let i=0,j=r.length-1;i<r.length;j=i++)a+=(r[j][0]+r[i][0])*(r[j][1]-r[i][1]);if(Math.abs(a)>ba){ba=Math.abs(a);best=r}}return best}
+function siteOf(p){const ring=ringOf(p).slice();const f=ring[0],l=ring[ring.length-1];if(f[0]!==l[0]||f[1]!==l[1])ring.push(f);
+ let lon0=0,lat0=0;for(const q of ring){lon0+=q[0];lat0+=q[1]}lon0/=ring.length;lat0/=ring.length;
+ const kx=FT*Math.cos(lat0*Math.PI/180),pts=ring.map(q=>[(q[0]-lon0)*kx,(q[1]-lat0)*FT]);
+ let best=0,th=0;for(let i=0;i<pts.length-1;i++){const dx=pts[i+1][0]-pts[i][0],dy=pts[i+1][1]-pts[i][1],ln=Math.hypot(dx,dy);if(ln>best){best=ln;th=Math.atan2(dy,dx)}}
+ const c=Math.cos(th),s=Math.sin(th),P=pts.map(([x,y])=>[x*c+y*s,-x*s+y*c]);
+ let a=0;for(let i=0;i<P.length-1;i++)a+=P[i][0]*P[i+1][1]-P[i+1][0]*P[i][1];
+ return{P,ring,th,area:Math.abs(a)/2,toLL:(u,v)=>{const x=u*c-v*s,y=u*s+v*c;return[lon0+x/kx,lat0+y/FT]}}}
+const pip=(P,x,y)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)r=!r}return r};
+const dseg=(x,y,a,b,c,d)=>{const dx=c-a,dy=d-b,l=dx*dx+dy*dy;let t=l?((x-a)*dx+(y-b)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(x-a-t*dx,y-b-t*dy)};
+const dEdge=(P,x,y)=>{let m=1e9;for(let i=0;i<P.length-1;i++)m=Math.min(m,dseg(x,y,P[i][0],P[i][1],P[i+1][0],P[i+1][1]));return m};
+function fits(P,x,y,w,d,sb){
+ for(const[a,b]of[[x,y],[x+w,y],[x+w,y+d],[x,y+d],[x+w/2,y],[x+w/2,y+d],[x,y+d/2],[x+w,y+d/2],[x+w/2,y+d/2]]){if(!pip(P,a,b))return false;if(sb>0&&dEdge(P,a,b)<sb-.01)return false}
+ for(const[a,b]of P)if(a>x-sb*.7&&a<x+w+sb*.7&&b>y-sb*.7&&b<y+d+sb*.7)return false;return true}
+// Pack building footprints row by row inside the setback; returns candidate slots in fill order
+function pack(P,W,D,sb,gap){const xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);let best=[];
+ for(const[w,d]of[[W,D],[D,W]])for(const oy of[0,1/3,2/3]){const out=[],sy=d+gap,dx=Math.max(4,Math.min(w,d)/8);
+  for(let y=y0+sb+oy*sy;y+d<=y1-sb+.01;y+=sy)for(let x=x0+sb;x+w<=x1-sb+.01;){if(fits(P,x,y,w,d,sb)){out.push({x,y,w,d});x+=w+gap}else x+=dx}
+  if(out.length>best.length)best=out;if(best.length>=240)break}
+ return best.slice(0,240)}
+function layout(){const P=CC.site.P;let c=pack(P,CC.w,CC.d,CC.sb,CC.gap),k=1;
+ while(!c.length&&k>.3){k-=.1;c=pack(P,CC.w*k,CC.d*k,Math.min(CC.sb,5),CC.gap)}
+ if(!c.length){const xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,w=CC.w*.3,d=CC.d*.3;c=[{x:cx-w/2,y:cy-d/2,w,d}];k=.3}
+ CC.L={c,shrunk:k<.99}}
+function protoCount(){const F=FLU[CC.flu],fa=CC.L.c[0].w*CC.L.c[0].d;const room=CC.L.c.length>4?Math.floor(CC.L.c.length*.8):CC.L.c.length;return Math.max(1,Math.min(room,60,Math.round(CC.site.area*F.cov/fa)))}
+function loadProto(name){const F=FLU[name]||FLU["Mixed Residential"];CC.flu=FLU[name]?name:"Mixed Residential";Object.assign(CC,{w:F.w,d:F.d,sb:F.sb,gap:F.gap,sel:0});
+ layout();CC.bl=Array.from({length:protoCount()},(_,k)=>({k,floors:F.floors.slice()}));
+ $("flu").value=CC.flu;$("bw").value=CC.w;$("bd").value=CC.d;$("sb").value=CC.sb;$("gap").value=CC.gap}
+function relayout(){const n=CC.bl.length;layout();const m=Math.min(n,CC.L.c.length);
+ if(m<n)toast(`${m} building${m>1?"s":""} fit at this size, setback and spacing`,3500);
+ CC.bl=CC.bl.slice(0,Math.max(1,m)).map((b,k)=>({k,floors:b.floors}));CC.sel=Math.min(CC.sel,CC.bl.length-1);catalyst()}
+const fl=b=>CC.L.c[b.k];
+function calc(p){const F=FLU[CC.flu],lot=CC.site.area,sf={};let foot=0,hm=0,st=0;
+ for(const b of CC.bl){const c=fl(b),fa=c.w*c.d;foot+=fa;let h=0;for(const u of b.floors){sf[u]=(sf[u]||0)+fa;h+=USES[u].m}hm=Math.max(hm,h);st=Math.max(st,b.floors.length)}
+ const gfa=Object.values(sf).reduce((s,v)=>s+v,0),res=sf[R]||0,homes=Math.round(res*.85/F.unit);
  let jobs=0,val=homes*260000,tax=homes*260000*USES[R].ratio*.098;
  for(const[u,v]of Object.entries(sf))if(u!==R){jobs+=USES[u].sfJob?v/USES[u].sfJob:0;val+=v*USES[u].val;tax+=v*USES[u].val*USES[u].ratio*.098}
- const before=((p.land||0)+(p.impr||0))*.15*.098,hm=CC.floors.reduce((s,u)=>s+USES[u].m,0);
- return{lot,fp,fpsf,sf,gfa,far:gfa/lot,homes,dens:homes/Math.max(p.acres,.1),jobs:Math.round(jobs),val,tax,before,hm}}
-const protoDensity=n=>{const F=FLU[n];if(!F.homes)return 0;const fp=Math.min(F.cov,Math.max(.02,1-F.open-.12)),res=F.floors.filter(u=>u===R).length;return Math.round(43560*fp*res*.85/F.unit)};
-function floorsUI(){const F=FLU[CC.flu];
- $("floors").innerHTML=CC.floors.map((u,i)=>({u,i})).reverse().map(({u,i})=>`<div class="floor"><span class="fn"><i style="background:${USES[u].c}"></i>Floor ${i+1}</span><select data-i="${i}" aria-label="Use for Floor ${i+1}">${Object.keys(USES).map(k=>`<option ${k===u?"selected":""} ${k===R&&!F.homes?"disabled":""}>${k}</option>`).join("")}</select><button data-x="${i}" aria-label="Remove Floor ${i+1}" ${CC.floors.length<2?"disabled":""}>×</button></div>`).join("");
- $("floors").querySelectorAll("select").forEach(s=>s.onchange=()=>{CC.floors[+s.dataset.i]=s.value;catalyst()});
- $("floors").querySelectorAll("button").forEach(b=>b.onclick=()=>{CC.floors.splice(+b.dataset.x,1);catalyst()})}
+ const before=((p.land||0)+(p.impr||0))*.15*.098;
+ return{lot,foot,cov:foot/lot,sf,gfa,far:gfa/lot,homes,dens:homes/(lot/43560),jobs:Math.round(jobs),val,tax,before,hm,st}}
+function floorsUI(){const F=FLU[CC.flu],b=CC.bl[CC.sel],fs=b.floors;
+ $("stackTitle").textContent=`Floor Stack: Building ${CC.sel+1} of ${CC.bl.length}`;
+ $("bchips").innerHTML=CC.bl.map((x,i)=>`<button data-b="${i}" aria-pressed="${i===CC.sel}" title="Building ${i+1}: ${x.floors.length} floors">${i+1}</button>`).join("");
+ $("bchips").querySelectorAll("button").forEach(e=>e.onclick=()=>{CC.sel=+e.dataset.b;catalyst()});
+ $("floors").innerHTML=fs.map((u,i)=>({u,i})).reverse().map(({u,i})=>`<div class="floor"><span class="fn"><i style="background:${USES[u].c}"></i>Floor ${i+1}</span><select data-i="${i}" aria-label="Use for Floor ${i+1}">${Object.keys(USES).map(k=>`<option ${k===u?"selected":""} ${k===R&&!F.homes?"disabled":""}>${k}</option>`).join("")}</select><button data-x="${i}" aria-label="Remove Floor ${i+1}" ${fs.length<2?"disabled":""}>×</button></div>`).join("");
+ $("floors").querySelectorAll("select").forEach(s=>s.onchange=()=>{fs[+s.dataset.i]=s.value;catalyst()});
+ $("floors").querySelectorAll("button").forEach(e=>e.onclick=()=>{fs.splice(+e.dataset.x,1);catalyst()});
+ $("rmB").disabled=CC.bl.length<2}
 function catalyst(){const p=catP();if(!p){$("catSub").textContent="No scored parcel selected.";return}
- if(CC.pid!==p.oid){CC.pid=p.oid;loadProto(p.pt)}
+ if(CC.pid!==p.oid){CC.pid=p.oid;CC.site=siteOf(p);loadProto(p.pt)}
  const F=FLU[CC.flu],m=calc(p);floorsUI();
- $("openV").textContent=Math.round(CC.open*100)+"% of Site";
- $("fluNote").textContent=`${p.pt?`Parcel Future Land Use: ${p.pt}.`:""} ${F.homes?`Prototype density about ${protoDensity(CC.flu)} homes per acre.`:"Homes are not part of this placetype, so Residential floors are off."}`;
+ $("sbV").textContent=CC.sb+" ft";$("gapV").textContent=CC.gap+" ft";
+ const per=F.homes?Math.round(F.w*F.d*F.floors.filter(u=>u===R).length*.85/F.unit):0;
+ $("fluNote").textContent=`${p.pt?`Parcel Future Land Use: ${p.pt}. `:""}Prototype building is ${F.w} × ${F.d} ft (${fmt(F.w*F.d)} sq ft footprint), ${F.floors.length} floor${F.floors.length>1?"s":""}, ${F.sb} ft setback and ${F.gap} ft between buildings${F.homes?`, about ${per} home${per===1?"":"s"} per building`:""}.${F.homes?"":" Homes are not part of this placetype, so Residential floors are off."}${CC.L.shrunk?" This parcel is too small for the full footprint, so the building is scaled down to fit.":""}`;
  $("catTitle").textContent=`Catalyst Concept: ${CC.flu} Prototype`;
- $("catSub").textContent=`${p.addr} · APN ${p.apn} · ${p.acres.toFixed(2)} ac · ${title(p.use||"")} · ${p.tier}, score ${p.score.toFixed(0)}. A massing study for discussion, not a site plan.`;
+ $("catSub").textContent=`${p.addr} · APN ${p.apn} · ${p.acres.toFixed(2)} ac · ${title(p.use||"")} · ${p.tier}, score ${p.score.toFixed(0)}. A massing study for discussion, not a site plan. Click a building to edit it.`;
  $("mix").innerHTML=`<div class="mixbar">${Object.entries(m.sf).map(([u,v])=>`<i title="${u}: ${fmt(v)} sq ft" style="flex:${v};background:${USES[u].c}"></i>`).join("")}</div><div class="note">${Object.entries(m.sf).map(([u,v])=>`${u} ${Math.round(v/m.gfa*100)}%`).join(" · ")}</div>`;
- $("outs").innerHTML=[[m.far.toFixed(2),"FAR Added"],[fmt(m.homes),"Homes Added"],[fmt(m.jobs),"Jobs Added"],[m.homes?Math.round(m.dens)+" du/ac":"–","Density"],[fmt(m.gfa),"Floor Area (Sq Ft)"],[`${CC.floors.length} · ${Math.round(m.hm*3.28)} ft`,"Stories · Height"],[money(m.val),"Market Value After"],[money(m.tax-m.before)+"/yr","Property Tax Added"]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("");
- $("assump").textContent=`Sample assumptions for discussion: each floor covers ${Math.round(m.fp*100)}% of the ${fmt(m.lot)} sq ft lot after open space and circulation; 85% of residential area is net livable; jobs at 1 per 450 sq ft retail, 300 office, 900 flex, 1,000 civic; $260K per home and $150 to $280 per commercial sq ft; assessment ratios of 10% residential and 15% commercial at about $9.80 per $100. Existing buildings are assumed cleared, so added figures are totals. Today the parcel pays roughly ${money(m.before)}/yr. No parking is modeled.`;
- $("useLegend").innerHTML=Object.keys(USES).map(u=>`<span><i style="background:${USES[u].c}"></i>${u}</span>`).join("")+`<span><i style="background:#8cc866"></i>Open Space / Park</span>`+(osm?`<span><i style="background:#eeece6;border:1px solid #999"></i>Existing Buildings (OpenStreetMap)</span>`:"");
+ $("outs").innerHTML=[[m.far.toFixed(2),"FAR Added"],[fmt(m.homes),"Homes Added"],[fmt(m.jobs),"Jobs Added"],[m.homes?Math.round(m.dens)+" du/ac":"–","Density"],[fmt(m.gfa),"Floor Area (Sq Ft)"],[`${CC.bl.length} · ${Math.round(m.cov*100)}%`,"Buildings · Site Coverage"],[`${m.st} · ${Math.round(m.hm*3.28)} ft`,"Tallest (Stories · Height)"],[money(m.tax-m.before)+"/yr","Property Tax Added"]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("");
+ $("assump").textContent=`Sample assumptions for discussion: buildings are packed on the parcel inside a ${CC.sb} ft setback with ${CC.gap} ft between them; the ${Math.round((1-m.cov)*100)}% of the ${fmt(m.lot)} sq ft lot left unbuilt holds open space, parking and circulation (parking is not modeled). 85% of residential area is net livable; jobs at 1 per 450 sq ft retail, 300 office, 900 flex, 1,000 civic; $260K per home and $150 to $280 per commercial sq ft, for about ${money(m.val)} in market value; assessment ratios of 10% residential and 15% commercial at about $9.80 per $100. Existing buildings are assumed cleared, so added figures are totals. Today the parcel pays roughly ${money(m.before)}/yr.`;
+ $("useLegend").innerHTML=Object.keys(USES).map(u=>`<span><i style="background:${USES[u].c}"></i>${u}</span>`).join("")+`<span><i style="background:#8cc866"></i>Open Space / Site</span>`+(osm&&!(S.vmode==="sketch"||S.sceneFail)?`<span><i style="background:#eeece6;border:1px solid #999"></i>Existing Buildings (OpenStreetMap)</span>`:"");
  if(S.vmode==="sketch"||S.sceneFail)iso(m);else scene3d(p,m)}
+// trees on open ground, away from buildings
+function trees(){const P=CC.site.P,xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),st=Math.max(32,Math.sqrt(CC.site.area/160)),out=[];let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+ const bs=CC.bl.map(fl);
+ for(let y=Math.min(...ys)+st/2;y<Math.max(...ys);y+=st)for(let x=Math.min(...xs)+st/2;x<Math.max(...xs);x+=st){const a=x+(r()-.5)*st*.5,b=y+(r()-.5)*st*.5;
+  if(!pip(P,a,b)||dEdge(P,a,b)<6)continue;if(bs.some(c=>a>c.x-14&&a<c.x+c.w+14&&b>c.y-14&&b<c.y+c.d+14))continue;out.push([a,b])}
+ return out.slice(0,160)}
 $("flu").onchange=e=>{loadProto(e.target.value);catalyst()};
-$("addFloor").onclick=()=>{if(CC.floors.length>=15)return toast("15 floors is the limit for this sketch");const F=FLU[CC.flu],top=CC.floors[CC.floors.length-1];CC.floors.push(top==="Retail"||top==="Civic"?(F.homes?R:"Office"):top);catalyst()};
+$("addFloor").onclick=()=>{const fs=CC.bl[CC.sel].floors;if(fs.length>=15)return toast("15 floors is the limit for this sketch");const F=FLU[CC.flu],top=fs[fs.length-1];fs.push(top==="Retail"||top==="Civic"?(F.homes?R:"Office"):top);catalyst()};
+$("allFloors").onclick=()=>{const fs=CC.bl[CC.sel].floors;CC.bl.forEach(b=>b.floors=fs.slice());catalyst()};
 $("resetProto").onclick=()=>{loadProto(CC.flu);catalyst()};
-$("open").oninput=e=>{CC.open=+e.target.value/100;catalyst()};
+$("addB").onclick=()=>{const used=new Set(CC.bl.map(b=>b.k)),k=CC.L.c.findIndex((_,i)=>!used.has(i));
+ if(k<0||CC.bl.length>=60)return toast("No room for another building at this size, setback and spacing. Try a smaller footprint or less spacing.",4000);
+ CC.bl.push({k,floors:CC.bl[CC.sel].floors.slice()});CC.sel=CC.bl.length-1;catalyst()};
+$("rmB").onclick=()=>{if(CC.bl.length<2)return;CC.bl.splice(CC.sel,1);CC.sel=Math.min(CC.sel,CC.bl.length-1);catalyst()};
+for(const id of["bw","bd"])$(id).onchange=e=>{const v=Math.max(20,Math.min(600,+e.target.value||0));e.target.value=v;CC[id==="bw"?"w":"d"]=v;relayout()};
+for(const id of["sb","gap"])$(id).oninput=e=>{CC[id]=+e.target.value;$(id+"V").textContent=CC[id]+" ft";clearTimeout(window.__lt);window.__lt=setTimeout(relayout,120)};
 
 // 3D scene on the real parcel
 let scene=null,sceneGL=null,sceneCtx=null,lastCam=null,osm=null;
 const OSM_SYM={type:"simple",symbol:{type:"mesh-3d",symbolLayers:[{type:"fill",material:{color:[238,236,230,1],colorMixMode:"replace"},edges:{type:"solid",color:[80,80,80,.5],size:.6}}]}};
 async function addOSM(map3d){for(const src of[{url:"https://basemaps3d.arcgis.com/arcgis/rest/services/OpenStreetMap3D_Buildings_v1/SceneServer"},{portalItem:{id:"ca0470dbbddb4db28bad74ed39949e25"}}]){
  try{const L=new SceneLayer({...src,title:"Existing Buildings (OpenStreetMap)",renderer:OSM_SYM,popupEnabled:false});await L.load();map3d.add(L,0);return L}catch(e){console.warn("OSM buildings unavailable",e)}}return null}
-function ringOf(p){const rs=p.geom.rings;let best=rs[0],ba=0;for(const r of rs){let a=0;for(let i=0,j=r.length-1;i<r.length;j=i++)a+=(r[j][0]+r[i][0])*(r[j][1]-r[i][1]);if(Math.abs(a)>ba){ba=Math.abs(a);best=r}}return best}
-function scaled(ring,k){let x=0,y=0;const n=ring.length;for(const q of ring){x+=q[0];y+=q[1]}x/=n;y/=n;return ring.map(q=>[x+(q[0]-x)*k,y+(q[1]-y)*k])}
+const TREE_SYM={type:"point-3d",symbolLayers:[{type:"object",resource:{primitive:"cone"},material:{color:[78,128,56]},height:8,width:5,anchor:"bottom"}]};
 async function scene3d(p,m){$("iso").setAttribute("hidden","");$("scene").hidden=false;
  try{
   if(!scene){sceneGL=new GraphicsLayer({elevationInfo:{mode:"relative-to-ground"}});sceneCtx=new GraphicsLayer({elevationInfo:{mode:"on-the-ground"}});
    const bm=tileBM("imagery3d",[AGO+"World_Imagery/MapServer",AGO+"Reference/World_Transportation/MapServer"]);
    scene=new SceneView({container:"scene",map:new EsriMap({basemap:bm,layers:[sceneCtx,sceneGL]}),spatialReference:{wkid:102100},viewingMode:"local",
     camera:{position:{longitude:-111.838,latitude:33.436,z:600},tilt:60,heading:0},environment:{lighting:{type:"virtual"}},qualityProfile:"medium",popupEnabled:false});
-   scene.ui.move("zoom","top-right");await scene.when();osm=await addOSM(scene.map)}
+   scene.ui.move("zoom","top-right");await scene.when();
+   scene.on("click",async e=>{try{const r=await scene.hitTest(e,{include:[sceneGL]});const h=r.results.find(x=>x.graphic&&x.graphic.attributes&&x.graphic.attributes.b!=null);if(h){CC.sel=h.graphic.attributes.b;catalyst()}}catch(_){}});
+   osm=await addOSM(scene.map);if(osm)catalyst()}
   sceneCtx.removeAll();sceneGL.removeAll();
   for(const a of S.records)sceneCtx.add(new Graphic({geometry:a.geom,symbol:{type:"simple-fill",color:[0,0,0,0],outline:{color:[255,255,255,.55],width:.6}}}));
-  const ring=ringOf(p);
-  const park=new Graphic({geometry:{type:"polygon",rings:[ring],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:[140,200,102,.85],outline:{color:[255,255,255,1],width:2}}});sceneCtx.add(park);if(osm)osm.filter=new SceneFilter({geometries:[park.geometry],spatialRelationship:"disjoint"});
-  const fr=scaled(ring,Math.sqrt(m.fp));let z=0;
-  CC.floors.forEach(u=>{const h=USES[u].m;sceneGL.add(new Graphic({geometry:{type:"polygon",hasZ:true,rings:[fr.map(q=>[q[0],q[1],z])],spatialReference:{wkid:4326}},
-   symbol:{type:"polygon-3d",symbolLayers:[{type:"extrude",size:h-.15,material:{color:USES[u].c},edges:{type:"solid",color:[40,40,40,.45],size:.8}}]}}));z+=h});
-  if(lastCam!==p.oid){lastCam=p.oid;await scene.goTo({target:[park,...sceneGL.graphics.toArray()],tilt:58,heading:30},{duration:900}).catch(()=>{});scene.goTo({zoom:scene.zoom-0.3},{duration:300}).catch(()=>{})}
+  const site=new Graphic({geometry:{type:"polygon",rings:[CC.site.ring],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:[140,200,102,.8],outline:{color:[255,255,255,1],width:2}}});sceneCtx.add(site);
+  if(osm)osm.filter=new SceneFilter({geometries:[site.geometry],spatialRelationship:"disjoint"});
+  const rect=(c,z,pad=0)=>[[c.x-pad,c.y-pad],[c.x+c.w+pad,c.y-pad],[c.x+c.w+pad,c.y+c.d+pad],[c.x-pad,c.y+c.d+pad],[c.x-pad,c.y-pad]].map(([u,v])=>z==null?CC.site.toLL(u,v):[...CC.site.toLL(u,v),z]);
+  CC.bl.forEach((b,i)=>{const c=fl(b),on=i===CC.sel;let z=0;
+   if(on)sceneCtx.add(new Graphic({geometry:{type:"polygon",rings:[rect(c,null,8)],spatialReference:{wkid:4326}},symbol:{type:"simple-fill",color:[255,255,255,.35],outline:{color:[37,44,38,1],width:3}}}));
+   b.floors.forEach(u=>{const h=USES[u].m;sceneGL.add(new Graphic({geometry:{type:"polygon",hasZ:true,rings:[rect(c,z)],spatialReference:{wkid:4326}},attributes:{b:i},
+    symbol:{type:"polygon-3d",symbolLayers:[{type:"extrude",size:h-.15,material:{color:USES[u].c},edges:{type:"solid",color:on?[20,24,22,1]:[40,40,40,.45],size:on?1.6:.7}}]}}));z+=h})});
+  for(const[u,v]of trees())sceneGL.add(new Graphic({geometry:{type:"point",longitude:CC.site.toLL(u,v)[0],latitude:CC.site.toLL(u,v)[1],z:0},symbol:TREE_SYM}));
+  if(lastCam!==p.oid){lastCam=p.oid;await scene.goTo({target:[site,...sceneGL.graphics.toArray().filter(g=>g.attributes)],tilt:58,heading:30},{duration:900}).catch(()=>{});scene.goTo({zoom:scene.zoom-0.3},{duration:300}).catch(()=>{})}
  }catch(err){console.error(err);S.sceneFail=true;$("sceneMsg").textContent="3D view isn't available on this device, so the sketch is shown instead.";$("sceneMsg").hidden=false;iso(m)}}
 
-function iso(m){$("scene").hidden=true;const s=$("iso");s.removeAttribute("hidden");const W=s.clientWidth,H=s.clientHeight;if(!W)return;const half=W>=560;
- const stories=CC.floors.length,hm=m.hm/3.4,pw=half?W/2:W,ph=half?H:H/2,L=10,maxH=hm*.9+.5,sc=Math.min((pw-30)/(2*L*.866),(ph-60)/(L*.5*2+maxH));
- const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(v=>Math.round(v*f));return`rgb(${c.join(",")})`};
- const panel=(ox,oy,after)=>{const P=(x,y,z)=>[ox+(x-y)*.866*sc,oy+(x+y)*.5*sc-z*sc];const poly=(pts,f,extra="")=>`<polygon points="${pts.map(q=>P(...q).join(",")).join(" ")}" fill="${f}" ${extra}/>`;
-  const box=(x,y,w,d,z0,h,col)=>poly([[x,y+d,z0],[x+w,y+d,z0],[x+w,y+d,z0+h],[x,y+d,z0+h]],shade(col,.86),'stroke="rgba(0,0,0,.25)" stroke-width=".6"')+poly([[x+w,y,z0],[x+w,y+d,z0],[x+w,y+d,z0+h],[x+w,y,z0+h]],shade(col,.7),'stroke="rgba(0,0,0,.25)" stroke-width=".6"')+poly([[x,y,z0+h],[x+w,y,z0+h],[x+w,y+d,z0+h],[x,y+d,z0+h]],shade(col,1.08>1?1:1),'stroke="rgba(0,0,0,.2)" stroke-width=".6"');
-  const tree=(x,y)=>{const[a,b]=P(x,y,0);return`<rect x="${a-1}" y="${b-sc*.6}" width="2" height="${sc*.6}" fill="#6b5a44"/><circle cx="${a}" cy="${b-sc*.85}" r="${sc*.45}" fill="#6f9f3a"/>`};
-  let o=poly([[0,0,0],[L,0,0],[L,L,0],[0,L,0]],after?"#d6d2c4":"#8d9196");
-  if(!after){let cs=11;const cr=()=>(cs=cs*16807%2147483647)/2147483647;for(let i=1;i<L-1;i+=1.1)for(const y of[1.8,6.1])if(cr()<.6)o+=box(i+.15,y,.8,1.9,0,.55,"#c9d0d6");o+=box(.3,6.5,3,3,0,1.1,"#d9c6a5")}
-  else{const pk=CC.open*L;if(pk>.1)o+=poly([[0,L-pk,0],[L,L-pk,0],[L,L,0],[0,L,0]],"#8cc866");
-   const side=Math.sqrt(m.fp)*L,x0=(L-side)/2,y0=Math.max(.2,Math.min((L-pk-side)/2,L-pk-side));let z=0;
-   CC.floors.forEach(u=>{const h=USES[u].m/3.4*.9;o+=box(x0,y0,side,side,z,h,USES[u].c);z+=h});
-   if(pk>.8)for(let x=.8;x<L;x+=1.6)o+=tree(x,L-pk/2)}
-  o+=`<text x="${ox}" y="${Math.max(16,oy-sc*maxH-14)}" text-anchor="middle" font-size="14" font-weight="800" fill="#1f2a30">${after?"Catalyst Concept":"Today"}</text>`;return o};
- s.innerHTML=half?panel(pw/2,maxH*sc+44,false)+panel(pw+pw/2,maxH*sc+44,true):panel(pw/2,maxH*sc+40,false)+panel(pw/2,ph+maxH*sc+40,true)}
+// Sketch: one full-size isometric view of the concept on the real parcel shape
+function iso(m){$("scene").hidden=true;const s=$("iso");s.removeAttribute("hidden");const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const P=CC.site.P,cs=.866,sn=.5,ZF=3.28,pr=(u,v,z)=>[(u-v)*cs,(u+v)*sn-z];
+ const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(v=>Math.min(255,Math.round(v*f)));return`rgb(${c.join(",")})`};
+ const pts=P.map(([u,v])=>pr(u,v,0));for(const b of CC.bl){const c=fl(b),h=b.floors.reduce((t,u)=>t+USES[u].m,0)*ZF;for(const[u,v]of[[c.x,c.y],[c.x+c.w,c.y],[c.x,c.y+c.d],[c.x+c.w,c.y+c.d]])pts.push(pr(u,v,h))}
+ const X=pts.map(q=>q[0]),Y=pts.map(q=>q[1]),minX=Math.min(...X),maxX=Math.max(...X),minY=Math.min(...Y),maxY=Math.max(...Y),pad=28,top=46,bot=64;
+ const k=Math.min((W-2*pad)/(maxX-minX||1),(H-top-bot)/(maxY-minY||1)),ox=(W-(maxX-minX)*k)/2-minX*k,oy=top+((H-top-bot)-(maxY-minY)*k)/2-minY*k;
+ const Q=(u,v,z)=>{const[a,b]=pr(u,v,z);return(ox+a*k).toFixed(1)+","+(oy+b*k).toFixed(1)};
+ const poly=(q,f,ex="")=>`<polygon points="${q.map(t=>Q(...t)).join(" ")}" fill="${f}" ${ex}/>`;
+ let o=poly(P.map(([u,v])=>[u,v,0]),"#bcd99a",'stroke="#fff" stroke-width="2"');
+ const items=[];
+ CC.bl.forEach((b,i)=>{const c=fl(b),on=i===CC.sel;let g=`<g data-b="${i}" style="cursor:pointer">`;let z=0;const st=on?'stroke="#1f2a30" stroke-width="1.4"':'stroke="rgba(0,0,0,.28)" stroke-width=".6"';
+  if(on)g+=poly([[c.x-8,c.y-8,0],[c.x+c.w+8,c.y-8,0],[c.x+c.w+8,c.y+c.d+8,0],[c.x-8,c.y+c.d+8,0]],"rgba(255,255,255,.55)",'stroke="#1f2a30" stroke-width="1.6"');
+  for(const u of b.floors){const h=USES[u].m*ZF,z1=z+h-.4,col=USES[u].c,{x,y,w,d}=c;
+   g+=poly([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z1],[x,y+d,z1]],shade(col,.86),st)+poly([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z1],[x+w,y,z1]],shade(col,.7),st)+poly([[x,y,z1],[x+w,y,z1],[x+w,y+d,z1],[x,y+d,z1]],shade(col,1.05),st);z+=h}
+  items.push({key:c.x+c.w+c.y+c.d,svg:g+"</g>"})});
+ const tr=Math.max(2.5,Math.min(9,12*k));
+ for(const[u,v]of trees()){const[a,b]=Q(u,v,0).split(",").map(Number);items.push({key:u+v,svg:`<rect x="${a-1}" y="${b-tr*1.3}" width="2" height="${tr*1.3}" fill="#6b5a44"/><circle cx="${a}" cy="${b-tr*1.5}" r="${tr}" fill="#5f9434" stroke="rgba(0,0,0,.15)"/>`})}
+ items.sort((a,b)=>a.key-b.key);o+=items.map(t=>t.svg).join("");
+ // north arrow: map north expressed in the rotated local frame
+ const nu=Math.sin(CC.site.th),nv=Math.cos(CC.site.th),[na,nb]=pr(nu,nv,0),nl=Math.hypot(na,nb)||1,ax=W-34,ay=34,dx=na/nl*16,dy=nb/nl*16;
+ o+=`<g stroke="#1f2a30" stroke-width="2" fill="#1f2a30"><line x1="${ax-dx}" y1="${ay-dy}" x2="${ax+dx}" y2="${ay+dy}"/><circle cx="${ax+dx}" cy="${ay+dy}" r="3"/></g><text x="${ax+dx*1.7}" y="${ay+dy*1.7+4}" text-anchor="middle" font-size="12" font-weight="800" fill="#1f2a30">N</text>`;
+ o+=`<text x="${pad}" y="26" font-size="15" font-weight="800" fill="#1f2a30">Catalyst Concept · ${CC.bl.length} Building${CC.bl.length>1?"s":""}</text>`;
+ s.innerHTML=o;s.querySelectorAll("g[data-b]").forEach(g=>g.onclick=()=>{CC.sel=+g.dataset.b;catalyst()})}
 
 // ---------- events ----------
 const seg=(id,key,cb)=>$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{$(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));S[key]=b.dataset.v;cb(b.dataset.v)});
@@ -525,7 +601,7 @@ async function start(user){
  S.areas.sort((a,b)=>a.name.localeCompare(b.name));
  $("area").innerHTML=S.areas.map((A,i)=>`<option value="${i}">${esc(A.name)}</option>`).join("");
  const want=qs.get("area")||CONFIG.startArea,A=S.areas.find(A=>A.name===want)||S.areas[0];$("area").value=S.areas.indexOf(A);weightsUI();await openArea(A)}
-window.__S=S;window.__view=view;
+window.__S=S;window.__view=view;window.__selP=selectParcel;
 if(CONFIG.local)start();
 else{
  const info=new OAuthInfo({appId:CONFIG.appId,portalUrl:CONFIG.portalUrl,popup:true,popupCallbackUrl:new URL("oauth-callback.html",location.href).href});
