@@ -295,19 +295,18 @@ function normalize(attr,i,geom){const f=CONFIG.f,g=k=>f[k]?attr[f[k]]:undefined,
  a.addr=[g("num"),g("dir"),g("street"),g("stype")].map(x=>(x||"").trim()).filter(Boolean).join(" ");
  a.addr=a.addr?title(a.addr):"No situs address";
  const rc=f.code&&num(attr[f.code]),rr=f.crime&&num(attr[f.crime]);
- a.sample=rc==null&&rr==null;
- a.code=rc??Math.floor(hashRand(a.apn,1)**2*7+(a.aoc!=="Stable"?1:0));
- a.crime=rr??+(hashRand(a.apn,2)**1.6*5).toFixed(1);
+ a.code=rc;a.crime=rr;// no sample values: service signals come only from real City data
  a.public=/MUNICIPAL|COUNTY|STATE|FEDERAL/i.test(a.use||"")||a.exempt==="Active";
  return a}
-function scoreAll(){const W=S.W,tot=(W.P+W.F+W.G+W.S)||1;
+function scoreAll(){const W=S.W,sv=(a,k)=>a.live&&a.live[k]!=null?Math.min(a.live[k]/SIG.res[k].p90,1):a[k]!=null?Math.min(a[k]/(k==="code"?6:5),1):null;
+ S.hasSvc=S.records.some(a=>sv(a,"code")!=null||sv(a,"crime")!=null);const tot=(W.P+W.F+W.G+(S.hasSvc?W.S:0))||1;
  for(const a of S.records){
   a.excl=null;for(const s of SCREENS)if(S.screens[s.id]&&s.test(a)){a.excl=s.label;break}
   const ilr=a.land>0&&a.impr!=null?a.impr/a.land:null,vacant=a.aoc==="Vacant"||(!a.impr&&!a.year);a.ilr=ilr;a.vacant=vacant;
   const I={aoc:/Redevelopment|Vacant/i.test(a.aoc)?1:0,age:a.year?(a.year<1980?1:a.year<1990?.4:0):0,il:vacant?1:ilr==null?0:ilr<1?1-ilr*.5:0,fr:a.acres<.5?1:a.acres<1?.6:a.acres<2?.25:0,
-   gr:/Evolve/i.test(a.growth||"")?1:/Sustain/i.test(a.growth||"")?.7:0,pt:PT_SUPPORT[a.pt]||0,code:a.live&&a.live.code!=null?Math.min(a.live.code/SIG.res.code.p90,1):Math.min(a.code/6,1),crime:a.live&&a.live.crime!=null?Math.min(a.live.crime/SIG.res.crime.p90,1):Math.min(a.crime/5,1)};
-  a.ind=I;a.P=.35*I.aoc+.25*I.age+.25*I.il+.15*I.fr;a.F=I.pt;a.G=I.gr;a.S=.5*I.code+.5*I.crime;
-  a.wP=W.P/tot*100;a.wF=W.F/tot*100;a.wG=W.G/tot*100;a.wS=W.S/tot*100;
+   gr:/Evolve/i.test(a.growth||"")?1:/Sustain/i.test(a.growth||"")?.7:0,pt:PT_SUPPORT[a.pt]||0,code:sv(a,"code"),crime:sv(a,"crime")};
+  a.ind=I;a.P=.35*I.aoc+.25*I.age+.25*I.il+.15*I.fr;a.F=I.pt;a.G=I.gr;a.S=(()=>{const v=[I.code,I.crime].filter(x=>x!=null);return v.length?v.reduce((t,x)=>t+x,0)/v.length:0})();
+  a.wP=W.P/tot*100;a.wF=W.F/tot*100;a.wG=W.G/tot*100;a.wS=S.hasSvc?W.S/tot*100:0;
   a.score=a.excl?null:a.P*a.wP+a.F*a.wF+a.G*a.wG+a.S*a.wS;
   a.tier=a.excl?"Protect":a.score>=68?"Focus":a.score>=52?"Emerging":"Stable"}
  const sc=S.records.filter(a=>!a.excl).sort((x,y)=>y.score-x.score);sc.forEach((a,i)=>a.rank=i+1);S.scored=sc}
@@ -388,9 +387,11 @@ function parcelDetail(a){const[lon,lat]=centroid(a);
  const sw=(k,v)=>`<span class="sw" style="background:${catCol(k,v)};vertical-align:-2px;margin-right:5px"></span>`;
  h+=`<div class="theme"><h3>Future Land Use <span>${(a.F*a.wF).toFixed(1)} / ${a.wF.toFixed(0)}</span></h3>${ind("Placetype Support",sw("FLU",a.pt)+esc(a.pt||"n/a"),I.pt,TH[1][4])}</div>`;
  h+=`<div class="theme"><h3>Growth Strategy <span>${(a.G*a.wG).toFixed(1)} / ${a.wG.toFixed(0)}</span></h3>${ind("Strategy Fit",sw("GS",a.growth)+esc(a.growth||"n/a"),I.gr,TH[2][4])}</div>`;
- h+=`<div class="theme"><h3>Public Service Signals <span>${(a.S*a.wS).toFixed(1)} / ${a.wS.toFixed(0)}</span></h3>${(()=>{const L=a.live||{},lc=L.code!=null,lr=L.crime!=null,b=SIG.buf;
- return ind(lc?`Code Compliance Cases Within ${b} ft, ${SIG.months} Mo`:"Code Cases, 2 Yrs",lc?fmt(L.code):a.code+" (sample)",I.code,TH[3][4])+ind(lr?`Crime Reports Within ${b} ft, ${SIG.months} Mo`:"Property Crime / Acre",lr?fmt(L.crime):a.crime.toFixed(1)+" (sample)",I.crime,TH[3][4])
- +(lc&&lr?`<p class="note" style="margin:6px 0 0"><span class="chip ok">Live</span> City of Mesa open data (data.mesaaz.gov), scored against the busiest 10% of parcels in this area.</p>`:SIG.state==="loading"?'<p class="note" style="margin:6px 0 0"><span class="chip">Loading</span> Pulling City crime and code data…</p>':`<p class="note" style="margin:6px 0 0"><span class="chip warn">Sample Values</span> ${esc(SIG.msg||"City code and crime data not loaded.")}</p>`)})()}</div>`;
+ h+=`<div class="theme"><h3>Public Service Signals <span>${(a.S*a.wS).toFixed(1)} / ${a.wS.toFixed(0)}</span></h3>${(()=>{const L=a.live||{},lc=L.code!=null,lr=L.crime!=null,b=SIG.buf,why=k=>SIG.res[k]&&SIG.res[k].err?` (${esc(SIG.res[k].err)})`:"";
+ const row=(ok,k,lab)=>ok?ind(`${lab} Within ${b} ft, ${SIG.months} Mo`,fmt(L[k]),I[k],TH[3][4]):ind(lab,SIG.state==="loading"?"Loading…":"Not Loaded",0,TH[3][4]);
+ const miss=[!lc&&"code compliance",!lr&&"crime"].filter(Boolean);
+ return row(lc,"code","Code Compliance Cases")+row(lr,"crime","Crime Reports")
+ +(SIG.state==="loading"?'<p class="note" style="margin:6px 0 0"><span class="chip">Loading</span> Pulling City crime and code data…</p>':miss.length===0?`<p class="note" style="margin:6px 0 0"><span class="chip ok">Live</span> City of Mesa open data (data.mesaaz.gov), scored against the busiest 10% of parcels in this area.</p>`:`<p class="note" style="margin:6px 0 0"><span class="chip warn">Not Loaded</span> City ${miss.join(" and ")} data didn't load${miss.length===1?why(!lc?"code":"crime"):""}. ${miss.length===2?"Public service signals are left out of the score and the other themes are reweighted.":"This signal is left out, so the service score uses the data that did load."}</p>`)})()}</div>`;
  h+=`<div class="card"><b>Field Maps:</b> no site visit yet. <span class="note">Photos and a condition rating appear here once the field survey layer is connected.</span></div>`;
  return h+facts+links+`<button class="btn" id="goCat">Open Catalyst Concept</button>`}
 function areaDetail(A){const R=S.records,sc=S.scored,ac=sc.reduce((s,a)=>s+a.acres,0)||1,wav=k=>sc.reduce((s,a)=>s+a[k]*a.acres,0)/ac;
@@ -439,18 +440,20 @@ async function sodaSchema(id){let cols=[];try{const v=await sodaJSON(`api/views/
  if(!cols.length)cols=Object.keys(seen).map(k=>({k,t:typeof seen[k]==="object"?(seen[k].coordinates?"point":"location"):/^\d{4}-\d\d-\d\dT/.test(seen[k])?"calendar_date":isNaN(+seen[k])?"text":"number?"}));
  const ok=c=>!c.k.startsWith(":");const C=cols.filter(ok);
  const pt=C.find(c=>c.t==="point")||C.find(c=>c.t==="location");
- const lat=C.find(c=>/^(lat|latitude|y_?coord|y)$/i.test(c.k))||C.find(c=>/lat/i.test(c.k)&&c.t!=="text"),lon=C.find(c=>/^(lon|long|longitude|lng|x_?coord|x)$/i.test(c.k))||C.find(c=>/(^|_)(lon|lng|long)/i.test(c.k)&&c.t!=="text");
+ const lat=C.find(c=>/^(lat|latitude|y_?coord|y)$/i.test(c.k))||C.find(c=>/lat/i.test(c.k)&&!/plat/i.test(c.k)),lon=C.find(c=>/^(lon|long|longitude|lng|x_?coord|x)$/i.test(c.k))||C.find(c=>/(^|_)(lon|lng|long)/i.test(c.k));
  const ds=C.filter(c=>/date|timestamp/.test(c.t)||(seen[c.k]&&/^\d{4}-\d\d-\d\dT/.test(seen[c.k])));const date=ds.find(c=>/report|occur|incident/i.test(c.k))||ds.find(c=>/open|creat|receiv|start/i.test(c.k))||ds[0];
  if(!pt&&!(lat&&lon))throw new Error("no location columns found");return{pt,lat,lon,date}}
 function sodaXY(r,sc){if(sc.pt){const v=r[sc.pt.k];if(v){if(v.coordinates)return[+v.coordinates[0],+v.coordinates[1]];if(v.longitude!=null)return[+v.longitude,+v.latitude]}}
  if(sc.lat&&sc.lon){const y=+r[sc.lat.k],x=+r[sc.lon.k];if(isFinite(x)&&isFinite(y)&&x&&y)return[x,y]}return null}
 async function sodaPoints(id,box){const sc=await sodaSchema(id),[w,s,e,n]=box,since=new Date(Date.now()-SIG.months*30.44*864e5).toISOString().slice(0,19);
  const sel=[sc.pt&&sc.pt.k,sc.lat&&sc.lat.k,sc.lon&&sc.lon.k].filter(Boolean).join(","),dq=sc.date?` AND ${sc.date.k} > '${since}'`:"",tries=[];
- if(sc.pt)tries.push(`within_box(${sc.pt.k}, ${n}, ${w}, ${s}, ${e})${dq}`);
- if(sc.lat&&sc.lon){const L=sc.lat.k,G=sc.lon.k;tries.push(`${L} between ${s} and ${n} AND ${G} between ${w} and ${e}${dq}`,`${L}::number between ${s} and ${n} AND ${G}::number between ${w} and ${e}${dq}`)}
+ const sp=[];if(sc.pt)sp.push(`within_box(${sc.pt.k}, ${n}, ${w}, ${s}, ${e})`);
+ if(sc.lat&&sc.lon){const L=sc.lat.k,G=sc.lon.k;sp.push(`${L} between ${s} and ${n} AND ${G} between ${w} and ${e}`,`${L}::number between ${s} and ${n} AND ${G}::number between ${w} and ${e}`)}
+ for(const q of sp)tries.push(q+dq);if(dq)for(const q of sp)tries.push(q);
  let rows=null,err=null;for(const q of tries){try{rows=await sodaJSON(`resource/${id}.json`,{$select:sel,$where:q,$limit:50000});break}catch(x){err=x}}
  if(!rows){// last resort: newest rows, filtered here
-  rows=await sodaJSON(`resource/${id}.json`,sc.date?{$limit:50000,$order:`${sc.date.k} DESC`,$where:`${sc.date.k} > '${since}'`}:{$limit:50000});if(!rows)throw err}
+  for(const prm of[sc.date&&{$limit:50000,$order:`${sc.date.k} DESC`,$where:`${sc.date.k} > '${since}'`},sc.date&&{$limit:50000,$order:`${sc.date.k} DESC`},{$limit:50000}].filter(Boolean)){try{rows=await sodaJSON(`resource/${id}.json`,prm);break}catch(x){err=x}}
+  if(!rows)throw err}
  const pts=[];for(const r of rows){const p=sodaXY(r,sc);if(p&&p[0]>=w&&p[0]<=e&&p[1]>=s&&p[1]<=n)pts.push(p)}return{pts,schema:sc,dated:!!sc.date}}
 // count points inside each parcel or within SIG.buf feet of its edge, using a coarse grid index
 function countNear(pts,recs){const G=.002,grid=new Map(),k=(i,j)=>i+":"+j;for(const p of pts){const key=k(Math.floor(p[0]/G),Math.floor(p[1]/G));(grid.get(key)||grid.set(key,[]).get(key)).push(p)}
@@ -470,9 +473,9 @@ async function loadSignals(A){const recs=S.records;if(!recs.length)return;SIG.st
  for(const a of recs){a.live={};for(const k of okK)a.live[k]=res[k].cnt.get(a)||0}
  SIG.state=okK.length===2?"live":okK.length?"partial":"failed";
  SIG.msg=okK.map(k=>`${fmt(res[k].n)} ${SODA[k].label.toLowerCase()}`).join(" and ")+(okK.length?" in this area":"")+(okK.length<2?`${okK.length?"; ":""}${["crime","code"].filter(k=>!res[k].cnt).map(k=>SODA[k].label+" couldn't load ("+res[k].err+")").join("; ")}`:"");
- toast(SIG.state==="failed"?"City crime and code data couldn't load, so sample values are shown":`Live City data loaded: ${SIG.msg}`,4000);rescore();sigUI()}
+ toast(SIG.state==="failed"?"City crime and code data couldn't load, so public service signals are left out of the score":`Live City data loaded: ${SIG.msg}`,4000);rescore();sigUI()}
 function sigUI(){const e=$("sigChip");if(!e)return;e.className="chip "+(SIG.state==="live"?"ok":SIG.state==="loading"?"":"warn");
- e.textContent=SIG.state==="live"?"Live City Crime and Code Data":SIG.state==="partial"?"Partly Live City Data":SIG.state==="loading"?"Loading City Crime and Code Data…":SIG.state==="failed"?"Sample Service Values":"";e.title=SIG.msg;e.hidden=!e.textContent}
+ e.textContent=SIG.state==="live"?"Live City Crime and Code Data":SIG.state==="partial"?"Partly Live City Data":SIG.state==="loading"?"Loading City Crime and Code Data…":SIG.state==="failed"?"City Crime and Code Data Not Loaded":"";e.title=SIG.msg;e.hidden=!e.textContent}
 
 // ---------- catalyst builder (all prototype numbers are sample assumptions) ----------
 const USES={"Residential":{c:"#f2b25c",m:3.2,sfJob:0,val:0,ratio:.10},"Retail":{c:"#e5616a",m:4.6,sfJob:450,val:240,ratio:.15},"Office":{c:"#9b6fd0",m:4.0,sfJob:300,val:280,ratio:.15},
