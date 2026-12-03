@@ -149,7 +149,7 @@ footer{padding-block:16px 26px;font-size:12.5px;color:var(--mute)}
     <h1>Redevelopment Area Explorer</h1>
     <p>Blight Screen and Catalyst Sites</p>
   </div>
-  <div class="hright"><div class="who" id="who"></div><button class="themebtn" id="themeBtn" aria-label="Switch to dark mode"></button></div>
+  <div class="hright"><span class="chip" id="sigChip"></span><div class="who" id="who"></div><button class="themebtn" id="themeBtn" aria-label="Switch to dark mode"></button></div>
 </header>
 <div class="stripe"><i></i><i></i><i></i></div>
 
@@ -194,6 +194,12 @@ footer{padding-block:16px 26px;font-size:12.5px;color:var(--mute)}
   <aside id="detail" aria-live="polite"><p class="note">Loading…</p></aside>
 </main>
 
+<section class="sec pad">
+  <h2 id="rankTitle">Top-Scoring Parcels</h2>
+  <div class="note">Scored land only, ranked within the selected area. Click a row to find it on the map.</div>
+  <div class="scroll"><table><thead><tr><th>Rank</th><th>APN</th><th>Address</th><th>Existing Use</th><th class="n">Acres</th><th class="n">Built</th><th class="n">Physical</th><th class="n">Land Use</th><th class="n">Growth</th><th class="n">Service</th><th class="n">Score</th><th>Tier</th></tr></thead><tbody id="rank"></tbody></table></div>
+</section>
+
 <section class="sec pad" id="catalyst">
   <div class="cathead"><div><h2 id="catTitle">Catalyst Concept</h2><div class="note" id="catSub"></div></div>
     <span class="seg" id="vmode"><button data-v="3d" aria-pressed="true">3D Map</button><button data-v="sketch" aria-pressed="false">Sketch</button></span></div>
@@ -228,14 +234,10 @@ footer{padding-block:16px 26px;font-size:12.5px;color:var(--mute)}
   </div>
 </section>
 
-<section class="sec pad">
-  <h2 id="rankTitle">Top-Scoring Parcels</h2>
-  <div class="note">Scored land only, ranked within the selected area. Click a row to find it on the map.</div>
-  <div class="scroll"><table><thead><tr><th>Rank</th><th>APN</th><th>Address</th><th>Existing Use</th><th class="n">Acres</th><th class="n">Built</th><th class="n">Physical</th><th class="n">Land Use</th><th class="n">Growth</th><th class="n">Service</th><th class="n">Score</th><th>Tier</th></tr></thead><tbody id="rank"></tbody></table></div>
-</section>
 
 
-<footer class="pad" id="foot">Sources: parcels and assessor values from the Maricopa County Assessor via City of Mesa parcels; Areas of Change, placetypes and growth strategy from Mesa 2050. Public service signals show sample values until City code enforcement and crime data are joined. Draft for discussion; scores are a screening tool, not a blight finding.</footer>
+
+<footer class="pad" id="foot">Sources: parcels and assessor values from the Maricopa County Assessor via City of Mesa parcels; Areas of Change, placetypes and growth strategy from Mesa 2050. Public service signals count City of Mesa crime reports and code compliance cases from data.mesaaz.gov within 250 ft of each parcel over the last 24 months, loaded live. Draft for discussion; scores are a screening tool, not a blight finding.</footer>
 
 <script type="module">
 import EsriMap from "https://js.arcgis.com/4.34/@arcgis/core/Map.js";
@@ -303,7 +305,7 @@ function scoreAll(){const W=S.W,tot=(W.P+W.F+W.G+W.S)||1;
   a.excl=null;for(const s of SCREENS)if(S.screens[s.id]&&s.test(a)){a.excl=s.label;break}
   const ilr=a.land>0&&a.impr!=null?a.impr/a.land:null,vacant=a.aoc==="Vacant"||(!a.impr&&!a.year);a.ilr=ilr;a.vacant=vacant;
   const I={aoc:/Redevelopment|Vacant/i.test(a.aoc)?1:0,age:a.year?(a.year<1980?1:a.year<1990?.4:0):0,il:vacant?1:ilr==null?0:ilr<1?1-ilr*.5:0,fr:a.acres<.5?1:a.acres<1?.6:a.acres<2?.25:0,
-   gr:/Evolve/i.test(a.growth||"")?1:/Sustain/i.test(a.growth||"")?.7:0,pt:PT_SUPPORT[a.pt]||0,code:Math.min(a.code/6,1),crime:Math.min(a.crime/5,1)};
+   gr:/Evolve/i.test(a.growth||"")?1:/Sustain/i.test(a.growth||"")?.7:0,pt:PT_SUPPORT[a.pt]||0,code:a.live&&a.live.code!=null?Math.min(a.live.code/SIG.res.code.p90,1):Math.min(a.code/6,1),crime:a.live&&a.live.crime!=null?Math.min(a.live.crime/SIG.res.crime.p90,1):Math.min(a.crime/5,1)};
   a.ind=I;a.P=.35*I.aoc+.25*I.age+.25*I.il+.15*I.fr;a.F=I.pt;a.G=I.gr;a.S=.5*I.code+.5*I.crime;
   a.wP=W.P/tot*100;a.wF=W.F/tot*100;a.wG=W.G/tot*100;a.wS=W.S/tot*100;
   a.score=a.excl?null:a.P*a.wP+a.F*a.wF+a.G*a.wG+a.S*a.wS;
@@ -386,7 +388,9 @@ function parcelDetail(a){const[lon,lat]=centroid(a);
  const sw=(k,v)=>`<span class="sw" style="background:${catCol(k,v)};vertical-align:-2px;margin-right:5px"></span>`;
  h+=`<div class="theme"><h3>Future Land Use <span>${(a.F*a.wF).toFixed(1)} / ${a.wF.toFixed(0)}</span></h3>${ind("Placetype Support",sw("FLU",a.pt)+esc(a.pt||"n/a"),I.pt,TH[1][4])}</div>`;
  h+=`<div class="theme"><h3>Growth Strategy <span>${(a.G*a.wG).toFixed(1)} / ${a.wG.toFixed(0)}</span></h3>${ind("Strategy Fit",sw("GS",a.growth)+esc(a.growth||"n/a"),I.gr,TH[2][4])}</div>`;
- h+=`<div class="theme"><h3>Public Service Signals <span>${(a.S*a.wS).toFixed(1)} / ${a.wS.toFixed(0)}</span></h3>${ind("Code Cases, 2 Yrs",a.code+(a.sample?" (sample)":""),I.code,TH[3][4])}${ind("Property Crime / Acre",a.crime.toFixed(1)+(a.sample?" (sample)":""),I.crime,TH[3][4])}${a.sample?'<p class="note" style="margin:6px 0 0"><span class="chip warn">Sample Values</span> City code and crime data not yet joined.</p>':""}</div>`;
+ h+=`<div class="theme"><h3>Public Service Signals <span>${(a.S*a.wS).toFixed(1)} / ${a.wS.toFixed(0)}</span></h3>${(()=>{const L=a.live||{},lc=L.code!=null,lr=L.crime!=null,b=SIG.buf;
+ return ind(lc?`Code Compliance Cases Within ${b} ft, ${SIG.months} Mo`:"Code Cases, 2 Yrs",lc?fmt(L.code):a.code+" (sample)",I.code,TH[3][4])+ind(lr?`Crime Reports Within ${b} ft, ${SIG.months} Mo`:"Property Crime / Acre",lr?fmt(L.crime):a.crime.toFixed(1)+" (sample)",I.crime,TH[3][4])
+ +(lc&&lr?`<p class="note" style="margin:6px 0 0"><span class="chip ok">Live</span> City of Mesa open data (data.mesaaz.gov), scored against the busiest 10% of parcels in this area.</p>`:SIG.state==="loading"?'<p class="note" style="margin:6px 0 0"><span class="chip">Loading</span> Pulling City crime and code data…</p>':`<p class="note" style="margin:6px 0 0"><span class="chip warn">Sample Values</span> ${esc(SIG.msg||"City code and crime data not loaded.")}</p>`)})()}</div>`;
  h+=`<div class="card"><b>Field Maps:</b> no site visit yet. <span class="note">Photos and a condition rating appear here once the field survey layer is connected.</span></div>`;
  return h+facts+links+`<button class="btn" id="goCat">Open Catalyst Concept</button>`}
 function areaDetail(A){const R=S.records,sc=S.scored,ac=sc.reduce((s,a)=>s+a.acres,0)||1,wav=k=>sc.reduce((s,a)=>s+a[k]*a.acres,0)/ac;
@@ -423,6 +427,52 @@ function screensUI(){$("screens").innerHTML=SCREENS.map(s=>{const n=S.records.fi
 function weightsUI(){for(const k of["P","F","G","S"]){$("w"+k+"v").textContent=S.W[k]+(k==="P"?"":"")}}
 function rescore(){scoreAll();buildLayer();renderDetail();rank();catalyst();weightsUI();fillFind()}
 function fillFind(){$("findlist").innerHTML=S.records.slice(0,600).map(a=>`<option value="${esc(a.apn)} · ${esc(a.addr)}">`).join("")}
+
+// ---------- live public service signals from the City of Mesa open data portal (Socrata SODA2) ----------
+const SODA_BASE="https://data.mesaaz.gov/",SODA={crime:{id:"37q9-d27y",label:"Crime Reports"},code:{id:"hgf6-yenu",label:"Code Compliance Cases"}};
+const SIG={state:"idle",buf:250,months:24,res:{},msg:""};// buffer in ft around each parcel, look-back window
+async function sodaJSON(path,params={}){const u=new URL(SODA_BASE+path);for(const[k,v]of Object.entries(params))u.searchParams.set(k,v);const r=await fetch(u);if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json()}
+// Find the point (or latitude/longitude) and date columns from the dataset's metadata, falling back to sample rows
+async function sodaSchema(id){let cols=[];try{const v=await sodaJSON(`api/views/${id}.json`);cols=(v.columns||[]).map(c=>({k:c.fieldName,t:(c.dataTypeName||"").toLowerCase()}))}catch(e){}
+ let rows=[];try{rows=await sodaJSON(`resource/${id}.json`,{$limit:50})}catch(e){if(!cols.length)throw e}
+ const seen={};for(const r of rows)for(const[k,v]of Object.entries(r))if(v!=null&&seen[k]==null)seen[k]=v;
+ if(!cols.length)cols=Object.keys(seen).map(k=>({k,t:typeof seen[k]==="object"?(seen[k].coordinates?"point":"location"):/^\d{4}-\d\d-\d\dT/.test(seen[k])?"calendar_date":isNaN(+seen[k])?"text":"number?"}));
+ const ok=c=>!c.k.startsWith(":");const C=cols.filter(ok);
+ const pt=C.find(c=>c.t==="point")||C.find(c=>c.t==="location");
+ const lat=C.find(c=>/^(lat|latitude|y_?coord|y)$/i.test(c.k))||C.find(c=>/lat/i.test(c.k)&&c.t!=="text"),lon=C.find(c=>/^(lon|long|longitude|lng|x_?coord|x)$/i.test(c.k))||C.find(c=>/(^|_)(lon|lng|long)/i.test(c.k)&&c.t!=="text");
+ const ds=C.filter(c=>/date|timestamp/.test(c.t)||(seen[c.k]&&/^\d{4}-\d\d-\d\dT/.test(seen[c.k])));const date=ds.find(c=>/report|occur|incident/i.test(c.k))||ds.find(c=>/open|creat|receiv|start/i.test(c.k))||ds[0];
+ if(!pt&&!(lat&&lon))throw new Error("no location columns found");return{pt,lat,lon,date}}
+function sodaXY(r,sc){if(sc.pt){const v=r[sc.pt.k];if(v){if(v.coordinates)return[+v.coordinates[0],+v.coordinates[1]];if(v.longitude!=null)return[+v.longitude,+v.latitude]}}
+ if(sc.lat&&sc.lon){const y=+r[sc.lat.k],x=+r[sc.lon.k];if(isFinite(x)&&isFinite(y)&&x&&y)return[x,y]}return null}
+async function sodaPoints(id,box){const sc=await sodaSchema(id),[w,s,e,n]=box,since=new Date(Date.now()-SIG.months*30.44*864e5).toISOString().slice(0,19);
+ const sel=[sc.pt&&sc.pt.k,sc.lat&&sc.lat.k,sc.lon&&sc.lon.k].filter(Boolean).join(","),dq=sc.date?` AND ${sc.date.k} > '${since}'`:"",tries=[];
+ if(sc.pt)tries.push(`within_box(${sc.pt.k}, ${n}, ${w}, ${s}, ${e})${dq}`);
+ if(sc.lat&&sc.lon){const L=sc.lat.k,G=sc.lon.k;tries.push(`${L} between ${s} and ${n} AND ${G} between ${w} and ${e}${dq}`,`${L}::number between ${s} and ${n} AND ${G}::number between ${w} and ${e}${dq}`)}
+ let rows=null,err=null;for(const q of tries){try{rows=await sodaJSON(`resource/${id}.json`,{$select:sel,$where:q,$limit:50000});break}catch(x){err=x}}
+ if(!rows){// last resort: newest rows, filtered here
+  rows=await sodaJSON(`resource/${id}.json`,sc.date?{$limit:50000,$order:`${sc.date.k} DESC`,$where:`${sc.date.k} > '${since}'`}:{$limit:50000});if(!rows)throw err}
+ const pts=[];for(const r of rows){const p=sodaXY(r,sc);if(p&&p[0]>=w&&p[0]<=e&&p[1]>=s&&p[1]<=n)pts.push(p)}return{pts,schema:sc,dated:!!sc.date}}
+// count points inside each parcel or within SIG.buf feet of its edge, using a coarse grid index
+function countNear(pts,recs){const G=.002,grid=new Map(),k=(i,j)=>i+":"+j;for(const p of pts){const key=k(Math.floor(p[0]/G),Math.floor(p[1]/G));(grid.get(key)||grid.set(key,[]).get(key)).push(p)}
+ const out=new Map();for(const a of recs){const ring=ringOf(a),lat0=ring[0][1],ky=364000,kx=ky*Math.cos(lat0*Math.PI/180),dy=SIG.buf/ky,dx=SIG.buf/kx;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of ring){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}x0-=dx;x1+=dx;y0-=dy;y1+=dy;
+  const P=ring.map(([x,y])=>[(x-ring[0][0])*kx,(y-lat0)*ky]);let c=0;
+  for(let i=Math.floor(x0/G);i<=Math.floor(x1/G);i++)for(let j=Math.floor(y0/G);j<=Math.floor(y1/G);j++)for(const p of grid.get(k(i,j))||[]){if(p[0]<x0||p[0]>x1||p[1]<y0||p[1]>y1)continue;
+   const u=(p[0]-ring[0][0])*kx,v=(p[1]-lat0)*ky;if(pip(P,u,v)||dEdge(P,u,v)<=SIG.buf)c++}
+  out.set(a,c)}return out}
+const p90=vals=>{const v=vals.filter(x=>x>0).sort((a,b)=>a-b);return v.length?Math.max(1,v[Math.floor(.9*(v.length-1))]):1};
+async function loadSignals(A){const recs=S.records;if(!recs.length)return;SIG.state="loading";SIG.msg="";sigUI();
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const a of recs)for(const r of a.geom.rings)for(const[x,y]of r){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ const pad=.0012,box=[x0-pad,y0-pad,x1+pad,y1+pad].map(v=>+v.toFixed(6));
+ const got=await Promise.allSettled(["crime","code"].map(k=>sodaPoints(SODA[k].id,box)));if(S.records!==recs)return;
+ const res={};got.forEach((g,i)=>{const k=["crime","code"][i];if(g.status==="fulfilled"){const cnt=countNear(g.value.pts,recs);res[k]={n:g.value.pts.length,dated:g.value.dated,cnt,p90:p90([...cnt.values()])}}else{res[k]={err:String(g.reason&&g.reason.message||g.reason)};console.warn("SODA",k,g.reason)}});
+ SIG.res=res;const okK=["crime","code"].filter(k=>res[k].cnt);
+ for(const a of recs){a.live={};for(const k of okK)a.live[k]=res[k].cnt.get(a)||0}
+ SIG.state=okK.length===2?"live":okK.length?"partial":"failed";
+ SIG.msg=okK.map(k=>`${fmt(res[k].n)} ${SODA[k].label.toLowerCase()}`).join(" and ")+(okK.length?" in this area":"")+(okK.length<2?`${okK.length?"; ":""}${["crime","code"].filter(k=>!res[k].cnt).map(k=>SODA[k].label+" couldn't load ("+res[k].err+")").join("; ")}`:"");
+ toast(SIG.state==="failed"?"City crime and code data couldn't load, so sample values are shown":`Live City data loaded: ${SIG.msg}`,4000);rescore();sigUI()}
+function sigUI(){const e=$("sigChip");if(!e)return;e.className="chip "+(SIG.state==="live"?"ok":SIG.state==="loading"?"":"warn");
+ e.textContent=SIG.state==="live"?"Live City Crime and Code Data":SIG.state==="partial"?"Partly Live City Data":SIG.state==="loading"?"Loading City Crime and Code Data…":SIG.state==="failed"?"Sample Service Values":"";e.title=SIG.msg;e.hidden=!e.textContent}
 
 // ---------- catalyst builder (all prototype numbers are sample assumptions) ----------
 const USES={"Residential":{c:"#f2b25c",m:3.2,sfJob:0,val:0,ratio:.10},"Retail":{c:"#e5616a",m:4.6,sfJob:450,val:240,ratio:.15},"Office":{c:"#9b6fd0",m:4.0,sfJob:300,val:280,ratio:.15},
@@ -764,7 +814,7 @@ view.on("pointer-leave",()=>$("tip").hidden=true);
 // ---------- start ----------
 async function openArea(A){S.area=A;S.sel=null;S.selA=A;toast("Loading parcels…",0);drawAreas();
  try{S.records=await loadParcels(A)}catch(err){toast("");$("detail").innerHTML=`<div class="card"><b>Could not load parcels.</b><p class="note">${esc(err.message||err)}</p></div>`;console.error(err);return}
- toast("");scoreAll();buildLayer();draw2D();screensUI();fillFind();legend();
+ toast("");scoreAll();buildLayer();draw2D();screensUI();fillFind();legend();loadSignals(A);
  const start=qs.get("apn");const first=start&&S.records.find(a=>a.apn===start);
  view.goTo(A.geom,{duration:600}).catch(()=>{});
  if(first)selectParcel(first,true);else selectArea(A,false)}
