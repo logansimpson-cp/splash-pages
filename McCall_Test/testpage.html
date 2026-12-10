@@ -156,6 +156,14 @@ footer a{color:var(--blue-40)}
 footer ul{margin:6px 0 0;padding-left:20px}
 footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+
+.tn{display:grid;grid-template-columns:minmax(120px,170px) 1fr 1fr;gap:0;margin-top:10px;font-size:15.5px;line-height:1.35}
+.tn>div{padding:9px 12px;border-bottom:1px solid var(--navy-10)}
+.tn .h{font-family:var(--f-head);letter-spacing:.08em;font-size:15px;color:var(--navy);background:var(--navy-05);border-bottom:2px solid var(--navy-20)}
+.tn .r{font-weight:700;color:var(--navy)}
+.tn small{display:block;color:var(--navy-60);font-size:13px}
+@media(max-width:700px){.tn{grid-template-columns:1fr}.tn .h:nth-child(n+2){display:none}.tn .r{background:var(--navy-05);margin-top:6px}}
+.pyr text{font-family:var(--f-body)}
 </style>
 </head>
 <body>
@@ -178,7 +186,7 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr
   <div class="wrap">
     <div class="eyebrow">COMPREHENSIVE PLAN UPDATE · EXISTING CONDITIONS</div>
     <h1>McCall, Idaho</h1>
-    <p class="lede">Eddy out for a moment and look at where McCall is today, and how far the current has carried us since 2017. Every figure below comes from the U.S. Census Bureau's American Community Survey and is read live from the Census Bureau API each time this page loads.</p>
+    <p class="lede">Eddy out for a moment and look at where McCall is today, and how far the current has carried us. Latest figures are the U.S. Census Bureau's American Community Survey 2020–2024 estimates, compared with the 2014 baseline in the plan's Existing Conditions Snapshot where one was published, and with ACS 2006–2010 otherwise.</p>
     <div class="meta">
       <span class="pill"><i></i><span id="vintageLabel">Loading the latest ACS release…</span></span>
       <span class="pill"><i style="background:var(--blue)"></i>City of McCall (Census place 1648790)</span>
@@ -202,13 +210,27 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr
     <h2 class="subhead" style="margin-top:0">THE STORY IN FOUR LINES</h2>
     <div class="stats" id="story"></div>
 
-    <div class="subhead">SINCE 2017: WHAT MOVED, AND HOW FAST</div>
+    <div class="subhead">WHO LIVES IN McCALL: POPULATION TRENDS</div>
+    <div class="grid2">
+      <div class="panel chartwrap" style="--c:var(--blue)"><h3>Population and households over time</h3><div class="sub">ACS 2006–2010, the plan's 2014 snapshot, and ACS 2020–2024</div><div id="popLine"></div><div class="legend" id="popLegend"></div><div class="why" id="popWhy"></div><div id="popSrc"></div></div>
+      <div class="panel chartwrap" style="--c:var(--orange)"><h3>Kids and seniors: the lines cross</h3><div class="sub">Share of residents under 18 and 65 and over</div><div id="ageLine"></div><div class="legend" id="ageLineLegend"></div><div class="why" id="ageLineWhy"></div><div id="ageLineSrc"></div></div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="panel chartwrap" style="--c:var(--blue)"><h3>Age structure, then and now</h3><div class="sub">Share of residents in each age group</div><div id="ageCols"></div><div class="legend" id="ageLegend"></div><div class="why" id="ageWhy"></div><div id="ageSrc"></div></div>
+      <div class="panel" style="--c:var(--coral)"><h3>Population pyramid, 2024</h3><div class="sub">Share of all residents by age group and sex</div><div id="pyramid"></div><div class="why" id="pyrWhy"></div><div id="pyrSrc"></div></div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="panel" style="--c:var(--coral)"><h3>Race and ethnicity</h3><div class="sub">Share of residents, McCall vs. the United States</div><div id="raceBars"></div><div class="legend" id="raceLegend"></div><div id="raceSrc"></div></div>
+      <div class="panel" style="--c:var(--navy)"><h3>McCall vs. the United States</h3><div class="sub">Where the community looks different from the national picture</div><div id="vsBars"></div><div class="legend" id="vsLegend"></div><div class="why" id="vsWhy"></div><div id="vsSrc"></div></div>
+    </div>
+
+    <div class="subhead">SINCE THE BASELINE: WHAT MOVED, AND HOW FAST</div>
     <div class="grid2 wide">
-      <div class="panel chartwrap"><h3>Growth and cost, indexed to 2017 = 100</h3><div class="sub">Each ACS release is a five-year average. Dollar values are nominal (not adjusted for inflation).</div><div id="indexChart"><div class="skeleton"></div></div><div class="legend" id="indexLegend"></div><div id="indexSrc"></div></div>
+      <div class="panel chartwrap"><h3>Change from the baseline year</h3><div class="sub">Percent change, latest vs. baseline. Dollar values are inflation-adjusted (2025 dollars). Hatched bars are within the margin of error.</div><div id="chgBars"></div><div id="chgSrc"></div></div>
       <div class="panel" style="--c:var(--yellow)"><h3>How to read this dashboard</h3>
-        <p style="margin:10px 0 0">Each card shows the <b>latest</b> value, the <b>2017</b> value for comparison, and a tiny trend line through every ACS release in between.</p>
-        <p>McCall is a small city, so ACS estimates carry real margins of error. A change is called out as a trend only when it is larger than the combined margin of error (90% confidence). Otherwise the card says it is <b>essentially unchanged</b>.</p>
-        <p>"2017" means the 2013–2017 ACS 5-year estimate, and the latest release is labeled the same way.</p>
+        <p style="margin:10px 0 0">Each card shows the <b>latest</b> value (ACS 2020–2024), a <b>baseline</b>, and a mini trend line.</p>
+        <p><b>Baselines.</b> Where the 2017 plan's <i>Issue 3 Snapshot</i> published a comparable figure, it is the baseline, marked <b>2014*</b>. Otherwise the baseline is ACS 2006–2010, marked <b>2010</b>. If neither exists, the card compares McCall with the <b>U.S.</b></p>
+        <p><b>Margins of error.</b> McCall is small, so estimates are noisy. A change is called a trend only when it exceeds the combined margin of error (90% confidence); otherwise the card says <b>essentially unchanged</b>.</p>
       </div>
     </div>
     <div id="bridge0"></div>
@@ -218,12 +240,18 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr
     <div class="wrap">
       <div class="ch-head"><div class="ch-num">1</div><div class="t"><h2>Reading the Water</h2><div class="q">Where should growth happen, what should be preserved, and how should land be used?</div><span class="vision">MAKE EVERY ACRE COUNT</span></div></div>
       <div class="stats" id="water-stats"></div><div id="water-src"></div>
+      <div class="subhead">LAND ON THE GROUND (FROM THE PLAN DOCUMENTS)</div>
+      <div class="stats" id="water-local"></div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="panel"><h3>How developed land is used</h3><div class="sub">Share of acres, excluding open space (City + Area of Impact, 2017 snapshot)</div><div id="landUse"></div><div class="why" id="landWhy"></div><div id="landSrc"></div></div>
+        <div class="panel"><h3>Undeveloped land and infrastructure</h3><div class="sub">Acres (City + Area of Impact, 2017 snapshot)</div><div id="undev"></div><div class="why" id="undevWhy"></div><div id="undevSrc"></div></div>
+      </div>
       <div class="subhead">WHO IS THE LAND BUILT FOR?</div>
       <div class="grid2">
-        <div class="panel chartwrap"><h3>Occupied, seasonal and vacant homes</h3><div class="sub">Share of all housing units</div><div class="donuts" id="occDonuts"></div><div class="legend" id="occLegend"></div><div class="why" id="occWhy"></div><div id="occSrc"></div></div>
-        <div class="panel"><h3>What kinds of homes sit on the land</h3><div class="sub">Share of housing units by structure type</div><div id="mixBars"></div><div class="legend" id="mixLegend"></div><div class="why" id="mixWhy"></div><div id="mixSrc"></div></div>
+        <div class="panel chartwrap"><h3>Occupied, seasonal and vacant homes</h3><div class="sub">Share of all housing units, 2024: McCall vs. the United States</div><div class="donuts" id="occDonuts"></div><div class="legend" id="occLegend"></div><div class="why" id="occWhy"></div><div id="occSrc"></div></div>
+        <div class="panel"><h3>When McCall's homes were built</h3><div class="sub">Share of housing units by decade built</div><div id="builtBars"></div><div class="legend" id="builtLegend"></div><div class="why" id="builtWhy"></div><div id="builtSrc"></div></div>
       </div>
-      <div class="panel chartwrap" style="margin-top:16px"><h3>Seasonal and vacant homes, release by release</h3><div class="sub">Share of all housing units</div><div id="vacLine"></div><div class="legend" id="vacLegend"></div><div id="vacSrc"></div></div>
+      <div class="panel chartwrap" style="margin-top:16px"><h3>Homes built vs. homes lived in</h3><div class="sub">Count of housing units, seasonal homes and occupied homes</div><div id="vacLine"></div><div class="legend" id="vacLegend"></div><div class="why" id="vacWhy"></div><div id="vacSrc"></div></div>
       <div id="bridge1"></div>
     </div>
   </section>
@@ -234,13 +262,20 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr
       <div class="stats" id="line-stats"></div><div id="line-src"></div>
       <div class="subhead">HOW McCALL GETS TO WORK</div>
       <div class="grid2">
-        <div class="panel"><h3>If McCall's workers were 20 people</h3><div class="sub">Each figure is 5% of workers. Hover for the share.</div><div id="pictoCommute"></div><div class="legend" id="pictoLegend"></div><div id="pictoSrc"></div></div>
-        <div class="panel"><h3>Commute mode, then and now</h3><div class="sub">Share of workers 16+</div><div id="modeBars"></div><div class="legend" id="modeLegend"></div><div id="modeSrc"></div></div>
+        <div class="panel"><h3>If McCall's workers were 20 people</h3><div class="sub">Each figure is 5% of workers, grouped by commute. Hover for the share.</div><div id="pictoCommute"></div><div class="legend" id="pictoLegend"></div><div id="pictoSrc"></div></div>
+        <div class="panel"><h3>Commute time, McCall vs. the United States</h3><div class="sub">Share of workers 16+</div><div id="timeBars"></div><div class="legend" id="timeLegend"></div><div id="timeSrc"></div></div>
       </div>
       <div class="grid2" style="margin-top:16px">
-        <div class="panel chartwrap"><h3>Average commute (minutes)</h3><div class="sub">Workers who commute, by ACS release</div><div id="commuteLine"></div><div id="commuteSrc"></div></div>
-        <div class="panel chartwrap"><h3>Working from home</h3><div class="sub">Share of all workers, by ACS release</div><div id="wfhLine"></div><div id="wfhSrc"></div></div>
+        <div class="panel chartwrap"><h3>Average commute (minutes)</h3><div class="sub">Workers who commute; 2014 plan snapshot and ACS 2020–2024</div><div id="commuteLine"></div><div class="why" id="commuteWhy"></div><div id="commuteSrc"></div></div>
+        <div class="panel"><h3>Where residents work</h3><div class="sub">Share of workers 16+</div><div id="countyBars"></div><div class="legend" id="countyLegend"></div><div class="why" id="countyWhy"></div><div id="countySrc"></div></div>
       </div>
+      <div class="subhead">SAFETY, CAPACITY AND NETWORK (FROM THE PLAN DOCUMENTS)</div>
+      <div class="stats" id="line-local"></div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="panel chartwrap" style="--c:var(--orange)"><h3>Crashes by severity, 2021–2025</h3><div class="sub">218 reported crashes in McCall</div><div class="donuts" id="crashDonut"></div><div class="legend" id="crashLegend"></div><div id="crashSrc"></div></div>
+        <div class="panel" style="--c:var(--orange)"><h3>What kinds of crashes</h3><div class="sub">Share of crashes, 2021–2025</div><div id="crashBars"></div><div class="why" id="crashWhy"></div><div id="crashBarsSrc"></div></div>
+      </div>
+      <div class="panel" style="margin-top:16px;--c:var(--orange)"><h3>Then and now: how McCall moves</h3><div class="sub">2017 plan snapshot compared with the 2026 transportation existing conditions memo</div><div id="thenNow"></div></div>
       <div id="bridge2"></div>
     </div>
   </section>
@@ -249,14 +284,18 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr
     <div class="wrap">
       <div class="ch-head"><div class="ch-num">3</div><div class="t"><h2>The Confluence</h2><div class="q">What services, homes, and community assets do we need to support residents?</div><span class="vision">BUILD A COMMUNITY THAT WORKS AS WELL AS IT WELCOMES</span></div></div>
       <div class="stats" id="conf-stats"></div><div id="conf-src"></div>
-      <div class="subhead">HOMES, HOUSEHOLDS AND LIFE STAGES</div>
+      <div class="subhead">HOMES, COSTS AND LIFE STAGES</div>
       <div class="grid2">
-        <div class="panel chartwrap"><h3>Who lives here: age, then and now</h3><div class="sub">Share of residents in each age group</div><div id="ageCols"></div><div class="legend" id="ageLegend"></div><div class="why" id="ageWhy"></div><div id="ageSrc"></div></div>
         <div class="panel"><h3>If McCall's renters were 10 households</h3><div class="sub">How many spend 30% or more of income on rent?</div><div id="pictoRent"></div><div class="legend" id="rentLegend"></div><div class="why" id="rentWhy"></div><div id="rentSrc"></div></div>
+        <div class="panel"><h3>If McCall's homeowners with a mortgage were 10 households</h3><div class="sub">How many spend 30% or more of income on housing costs?</div><div id="pictoMort"></div><div class="legend" id="mortLegend"></div><div class="why" id="mortWhy"></div><div id="mortSrc"></div></div>
       </div>
       <div class="grid2" style="margin-top:16px">
-        <div class="panel chartwrap"><h3>Home price vs. paycheck</h3><div class="sub">Median home value divided by median household income</div><div id="affLine"></div><div class="why" id="affWhy"></div><div id="affSrc"></div></div>
-        <div class="panel"><h3>Education of adults 25+</h3><div class="sub">Share of adults by highest level attained</div><div id="eduBars"></div><div class="legend" id="eduLegend"></div><div id="eduSrc"></div></div>
+        <div class="panel chartwrap"><h3>Home price vs. paycheck</h3><div class="sub">Median home value divided by median household income (both in 2025 dollars)</div><div id="affLine"></div><div class="why" id="affWhy"></div><div id="affSrc"></div></div>
+        <div class="panel chartwrap"><h3>Own or rent</h3><div class="sub">Share of occupied homes</div><div class="donuts" id="tenure"></div><div class="legend" id="tenureLegend"></div><div id="tenureSrc"></div></div>
+      </div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="panel"><h3>Poverty by age</h3><div class="sub">Share of people below the poverty line, 2024</div><div id="povBars"></div><div class="legend" id="povLegend"></div><div class="why" id="povWhy"></div><div id="povSrc"></div></div>
+        <div class="panel"><h3>Education of adults 25+</h3><div class="sub">Share of adults, 2024: McCall vs. the United States</div><div id="eduBars"></div><div class="legend" id="eduLegend"></div><div id="eduSrc"></div></div>
       </div>
       <div id="bridge3"></div>
     </div>
@@ -267,10 +306,10 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr
       <div class="ch-head"><div class="ch-num dark">4</div><div class="t"><h2>Running All Year</h2><div class="q">How do we build a strong local economy that works for and supports McCall residents in every season?</div><span class="vision dark">TURN SEASONAL SUCCESS INTO YEAR-ROUND OPPORTUNITY</span></div></div>
       <div class="stats" id="econ-stats"></div><div id="econ-src"></div>
       <div class="subhead">WHERE McCALL RESIDENTS WORK</div>
-      <div class="panel"><h3>Industries of employed residents</h3><div class="sub">Share of employed residents 16+ (where they live, not necessarily where they work)</div><div id="indBars"></div><div class="legend" id="indLegend"></div><div class="why" id="indWhy"></div><div id="indSrc"></div></div>
+      <div class="panel"><h3>Industries of employed residents</h3><div class="sub">Share of employed residents 16+, 2024 (where they live, not necessarily where they work)</div><div id="indBars"></div><div class="legend" id="indLegend"></div><div class="why" id="indWhy"></div><div id="indSrc"></div></div>
       <div class="grid2" style="margin-top:16px">
-        <div class="panel chartwrap"><h3>Household income distribution</h3><div class="sub">Share of households (nominal dollars, not inflation-adjusted)</div><div id="incCols"></div><div class="legend" id="incLegend"></div><div id="incSrc"></div></div>
-        <div class="panel chartwrap"><h3>Jobs and joblessness</h3><div class="sub">Unemployment rate, by ACS release</div><div id="unempLine"></div><div id="unempSrc"></div></div>
+        <div class="panel chartwrap"><h3>Household income distribution</h3><div class="sub">Share of households, 2024 dollars</div><div id="incCols"></div><div class="legend" id="incLegend"></div><div class="why" id="incWhy"></div><div id="incSrc"></div></div>
+        <div class="panel"><h3>Where household income comes from</h3><div class="sub">Share of households receiving each source, 2024 (households can have more than one)</div><div id="earnBars"></div><div class="legend" id="earnLegend"></div><div class="why" id="earnWhy"></div><div id="earnSrc"></div></div>
       </div>
       <div id="bridge4"></div>
     </div>
@@ -278,7 +317,7 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr
 
   <section class="chapter" id="teeup" style="--c:var(--navy)">
     <div class="wrap">
-      <div class="ch-head"><div class="ch-num" style="background:var(--navy)"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V3M6 3h12l-2.5 4.5L18 12H6"/></svg></div><div class="t"><h2>Tee Up</h2><div class="q">Where the numbers meet the plan: the four lead indicators the plan will track, and the ACS context behind each.</div><span class="vision" style="color:var(--navy)">FULL PICTURE OF PROJECTS, OPPORTUNITIES &amp; METRICS</span></div></div>
+      <div class="ch-head"><div class="ch-num" style="background:var(--navy)"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V3M6 3h12l-2.5 4.5L18 12H6"/></svg></div><div class="t"><h2>Tee Up</h2><div class="q">Where the numbers meet the plan: the four lead indicators the plan will track, and the data context behind each.</div><span class="vision" style="color:var(--navy)">FULL PICTURE OF PROJECTS, OPPORTUNITIES &amp; METRICS</span></div></div>
       <div class="tee" id="tee"></div>
     </div>
   </section>
@@ -290,197 +329,155 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr
       <div>
         <h3>DATA &amp; METHODS</h3>
         <ul>
-          <li><b>Source:</b> U.S. Census Bureau, American Community Survey (ACS) 5-Year Estimates, City of McCall, Idaho (state FIPS 16, place FIPS 48790). McCall is too small for ACS 1-year estimates, so 5-year estimates are the only reliable series.</li>
-          <li><b>How data load:</b> this page calls the Census Bureau's public data API directly in your browser, so numbers are never retyped. Each source line under a stat links to the exact table on <a href="https://data.census.gov" target="_blank" rel="noopener">data.census.gov</a> and to the raw API response.</li>
-          <li><b>Release labels:</b> "2017" is the 2013–2017 estimate. The latest release is whatever the Census API publishes most recently (found automatically on load).</li>
-          <li><b>Margins of error:</b> a change is described as a real shift only if it exceeds the combined margin of error at 90% confidence, following <a href="https://www.census.gov/programs-surveys/acs/guidance/training-presentations/acs-mooe.html" target="_blank" rel="noopener">Census Bureau guidance</a>.</li>
-          <li><b>Dollars:</b> ACS values are in the dollars of each release's final year. "After inflation" figures convert with annual-average CPI-U from the <a href="https://www.bls.gov/cpi/" target="_blank" rel="noopener">Bureau of Labor Statistics</a>.</li>
+          <li><b>Latest data (2024):</b> U.S. Census Bureau, American Community Survey (ACS) 5-Year Estimates for 2020–2024, City of McCall, Idaho, as compiled in three Headwaters Economics <a href="https://headwaterseconomics.org/eps" target="_blank" rel="noopener">Economic Profile System</a> workbooks: <i>Demographics</i>, <i>Populations at Risk</i> and <i>Neighborhoods at Risk</i>. Each source line names the workbook sheet and the matching Census table. U.S. comparisons come from the same workbooks.</li>
+          <li><b>Baselines:</b> "2014*" values come from the plan's draft <i>Issue 3 Trends – A Snapshot of Existing Conditions</i> (ACS 2010–2014-era; no margins of error published). Where the snapshot has no comparable figure, "2010" is the ACS 2006–2010 estimate in the workbooks. If neither exists, the card compares McCall with the U.S.</li>
+          <li><b>Dollars:</b> home value, rent, mortgage cost and median household income are shown in 2025 dollars exactly as the workbooks report them, so changes are already inflation-adjusted. Per capita income and the income distribution are in 2024 dollars.</li>
+          <li><b>Margins of error:</b> a change is described as a real shift only if it exceeds the combined 90% margin of error, following <a href="https://www.census.gov/programs-surveys/acs/guidance/training-presentations/acs-mooe.html" target="_blank" rel="noopener">Census Bureau guidance</a>. Percentages and ratios are computed from the published counts and margins.</li>
         </ul>
       </div>
       <div>
         <h3>CAVEATS</h3>
         <ul>
-          <li>Neighboring ACS 5-year releases share four of their five survey years, so small release-to-release wiggles in the trend lines should not be over-read. The first and latest releases do not overlap, which is why they anchor every comparison.</li>
-          <li>ACS describes where people <i>live</i>. Industry and commute figures describe McCall residents, not everyone who works in McCall.</li>
-          <li>Residents and visitors who live here only part of the year may not be fully captured by ACS residency rules, which is itself relevant to McCall's seasonal housing story.</li>
-          <li>The plan's own tracked indicators (land inventory, pathway miles, housing pipeline, downtown vacancy) come from local data, not ACS, and will be added as the plan advances.</li>
+          <li>McCall is small, so many ACS estimates carry very wide margins of error (median age is ±26 years). Read direction and scale, not decimals.</li>
+          <li>The ACS describes where people <i>live</i>. Industry and commute figures describe McCall residents, not everyone who works in McCall. Seasonal residents may not be fully captured by ACS residency rules.</li>
+          <li>Snapshot and ACS figures are not always strictly comparable (different periods and definitions). The snapshot's household count (848) conflicts with the ACS 2006–2010 count (1,314), so it is not used. Treat 2014* comparisons as directional.</li>
+          <li>The workbooks' 2010 percentages for rental and mobile homes use the 2024 household count as the denominator; this dashboard recomputes them from the published counts (2010 owner share is 60%, not 69%).</li>
+          <li>Land-use and transportation panels come from the plan snapshot and the Kittelson transportation memo (TM#1, July 2026 client draft), not the ACS. Both are drafts and are cited by page.</li>
         </ul>
       </div>
     </div>
   </div>
 </footer>
 <div id="tip" role="tooltip"></div>
-<noscript><div class="wrap"><div class="banner">This dashboard needs JavaScript to read live data from the U.S. Census Bureau API.</div></div></noscript>
+<noscript><div class="wrap"><div class="banner">This dashboard needs JavaScript to draw its charts.</div></div></noscript>
 
 <script>
-(function(){
-'use strict';
-
-/* ================= CONFIG ================= */
-const CFG={ state:'16', place:'48790', baseYear:2017, apiKey:'' };  // optional free key: https://api.census.gov/data/key_signup.html
+(function(){'use strict';
+/* ===== Embedded data: ACS 2020-2024 and 2006-2010 5-year estimates for McCall, ID, as compiled in the three Headwaters Economics EPS workbooks ===== */
+const DATA={"y2024":{"pop":{"e":3946.0,"m":11.0,"us":334922499.0},"ageU18":{"e":703,"m":254},"age1834":{"e":645,"m":238},"age3544":{"e":665,"m":280},"age4564":{"e":538,"m":225},"age65":{"e":1395,"m":379},"sexMU18":{"e":291,"m":133},"sexM1834":{"e":324,"m":181},"sexM3544":{"e":577,"m":262},"sexM4564":{"e":238,"m":139},"sexM65":{"e":850,"m":295},"sexFU18":{"e":412,"m":216},"sexF1834":{"e":321,"m":154},"sexF3544":{"e":88,"m":100},"sexF4564":{"e":300,"m":177},"sexF65":{"e":545,"m":238},"male":{"e":2280,"m":247},"female":{"e":1666,"m":247},"medAge":{"e":38.9,"m":26.5,"us":38.9},"raceWhite":{"e":3755.0,"m":136.0,"us":204142876.0},"raceBlack":{"e":1.0,"m":2.0,"us":40919547.0},"raceAsian":{"e":0.0,"m":12.0,"us":19937283.0},"raceOther":{"e":24.0,"m":25.0,"us":23884085.0},"raceTwo":{"e":166.0,"m":138.0,"us":42311437.0},"hispanic":{"e":121.0,"m":112.0,"us":64759370.0},"whiteNH":{"e":3659.0,"m":162.0,"us":192214378.0},"twoNH":{"e":166.0,"m":138.0,"us":14240018.0},"empTot":{"e":1499.0,"us":161297155.0},"indAg":{"e":23.0,"us":2511442.0},"indCon":{"e":175.0,"m":124.0,"us":11167040.0},"indMfg":{"e":24.0,"m":45.0,"us":15940000.0},"indWh":{"e":0.0,"m":17.0,"us":3507744.0},"indRet":{"e":29.0,"m":52.0,"us":17456908.0},"indTr":{"e":0.0,"m":17.0,"us":9568767.0},"indInfo":{"e":0.0,"m":17.0,"us":3000790.0},"indFin":{"e":70.0,"m":76.0,"us":10783159.0},"indProf":{"e":33.0,"us":20282450.0},"indEdu":{"e":503.0,"m":288.0,"us":37913663.0},"indArts":{"e":105.0,"m":83.0,"us":13952453.0},"indOth":{"e":210.0,"m":158.0,"us":7588496.0},"indPub":{"e":327.0,"m":318.0,"us":7624243.0},"occMgmt":{"e":542.0,"m":292.0,"us":68788669.0},"occSvc":{"e":203.0,"m":161.0,"us":26342025.0},"occSales":{"e":566.0,"m":348.0,"us":31709913.0},"occFarm":{"e":19.0,"m":41.0,"us":921012.0},"occCon":{"e":47.0,"m":51.0,"us":7843828.0},"occProd":{"e":118.0,"m":115.0,"us":20790540.0},"pop1664":{"e":1850.0,"m":332.0,"us":212548008.0},"didNot":{"e":273.0,"m":163.0,"us":46886030.0},"hours":{"e":37.9,"m":2.5,"us":38.6},"wk50":{"e":1144.0,"m":349.0,"us":129658753.0},"wk27":{"e":213.0,"m":160.0,"us":17109899.0},"wk1":{"e":220.0,"m":110.0,"us":18893326.0},"workers":{"e":1445.0,"m":435.0,"us":159114094.0},"inCounty":{"e":1388.0,"m":425.0,"us":119791966.0},"outCounty":{"e":57.0,"m":63.0,"us":39322128.0},"tt0":{"e":634.0,"m":368.0,"us":17153542.0},"tt10":{"e":208.0,"m":146.0,"us":18004761.0},"tt15":{"e":51.0,"m":87.0,"us":20736760.0},"tt20":{"e":15.0,"m":22.0,"us":19376684.0},"tt25":{"e":0.0,"m":12.0,"us":9346736.0},"tt30":{"e":0.0,"m":12.0,"us":18474637.0},"tt35":{"e":0.0,"m":12.0,"us":4378407.0},"tt40":{"e":0.0,"m":12.0,"us":5274737.0},"tt45":{"e":60.0,"m":68.0,"us":10749300.0},"tt60":{"e":16.0,"m":30.0,"us":11576041.0},"meanTT":{"e":7.1,"m":3.9,"us":22.4},"pci":{"e":40172.0,"m":8044.0,"us":44673.0},"mhi24":{"e":60253.0,"m":7939.0,"us":80734.0},"hhTot":{"e":1675.0,"m":182.0,"us":129227496.0},"inc0":{"e":187.0,"m":154.0,"us":6397599.0},"inc1":{"e":63.0,"m":87.0,"us":4406926.0},"inc2":{"e":93.0,"m":104.0,"us":8104063.0},"inc3":{"e":141.0,"m":112.0,"us":8551282.0},"inc4":{"e":182.0,"m":162.0,"us":13073620.0},"inc5":{"e":476.0,"m":241.0,"us":20031683.0},"inc6":{"e":94.0,"m":111.0,"us":16319799.0},"inc7":{"e":219.0,"m":147.0,"us":22670921.0},"inc8":{"e":34.0,"m":45.0,"us":12405370.0},"inc9":{"e":186.0,"m":128.0,"us":17266233.0},"gini":{"e":0.49,"m":0.07,"us":0.48},"povU18":{"e":0.18830242510699002,"m":0.181,"us":0.16134107402505132},"pov65":{"e":0.2121433796634967,"m":0.154,"us":0.10788047938502875},"earnHH":{"e":1675.0,"m":182.0,"us":129227496.0},"earnLab":{"e":919.0,"m":222.0,"us":100097816.0},"earnSS":{"e":981.0,"m":283.0,"us":40438090.0},"earnRet":{"e":642.0,"m":250.0,"us":31325053.0},"earnSNAP":{"e":68.0,"m":70.0,"us":15572114.0},"eduU":{"e":2944.0,"m":232.0,"us":230807303.0},"eduBach":{"e":1259.0,"m":377.0,"us":82363216.0},"eduGrad":{"e":539.0,"m":290.0,"us":32495045.0},"eduAssoc":{"e":173.0,"m":129.0,"us":20322913.0},"units":{"e":4562.0,"m":230.0,"us":143775355.0},"occ":{"e":1675.0,"m":182.0,"us":129227496.0},"vac":{"e":2887.0,"m":238.0,"us":14547859.0},"seasonal":{"e":2699.0,"m":245.0,"us":4743227.0},"otherVac":{"e":93.0,"m":76.0,"us":5223515.0},"forRent":{"e":65.0,"m":79.0,"us":2645644.0},"forSale":{"e":30.0,"m":48.0,"us":796730.0},"b2010":{"e":580.0,"m":197.0,"us":16451596.0},"b2000":{"e":1013.0,"m":331.0,"us":19601872.0},"b1990":{"e":902.0,"m":270.0,"us":17793864.0},"b1980":{"e":612.0,"m":252.0,"us":18539918.0},"b1970":{"e":844.0,"m":234.0,"us":20359888.0},"b1940":{"e":437.0,"m":237.0,"us":34147761.0},"medBuilt":{"e":1992.0,"m":4.0,"us":1980.0},"medRentD":{"e":1134.0,"m":119.0,"us":1413.0},"medMortD":{"e":2488.0,"m":304.0,"us":1963.0},"hh":{"e":1675.0,"m":182.0,"us":129227496.0},"under5":{"e":369.0,"m":144.0,"us":18779951.0},"over65P":{"e":1395.0,"m":379.0,"us":57633628.0},"povU":{"e":3881.0,"m":20.0,"us":327079188.0},"povN":{"e":622.0,"m":339.0,"us":40735661.0},"deepN":{"e":402.0,"m":278.0,"us":19657810.0},"povFamU":{"e":886.0,"m":193.0,"us":82990528.0},"povFamN":{"e":114.0,"m":125.0,"us":7273175.0},"povKidFam":{"e":46.0,"m":56.0,"us":5034178.0},"snapHH":{"e":68.0,"m":70.0,"us":15572114.0},"mhi":{"e":61820.0,"m":8145.0,"us":82833.0},"didNotP":{"e":273.0,"m":163.0,"us":46886030.0},"p1664":{"e":1850.0,"m":332.0,"us":212548008.0},"mortU":{"e":681.0,"m":220.0,"us":51067639.0},"mortB":{"e":472.0,"m":247.0,"us":14279705.0},"rentU":{"e":492.0,"m":210.0,"us":45017354.0},"rentB":{"e":86.0,"m":102.0,"us":21422415.0},"mortCost":{"e":2553.0,"m":312.0,"us":2014.0},"grossRent":{"e":1163.0,"us":1450.0,"m":122},"occU":{"e":1675.0,"us":129227496.0},"rentals":{"e":492.0,"m":210.0,"us":45017354.0},"mobile":{"e":93.0,"m":109.0,"us":6574815.0},"mhv":{"e":694089.0,"m":106849.0,"us":341350.0},"hhV":{"e":1675.0,"us":129227496.0},"alone65":{"e":456.0,"m":120.0,"us":15314180.0},"noCar":{"e":93.0,"m":118.0,"us":10793323.0},"civU":{"e":3855.0,"m":73.0,"us":329980753.0},"disab":{"e":648.0,"m":282.0,"us":43869797.0},"uninsured":{"e":207.0,"m":153.0,"us":27734911.0},"noHS":{"e":202.0,"m":151.0,"us":23992410.0},"eduU25":{"e":2944.0,"m":232.0,"us":230807303.0},"engNW":{"e":12.0,"m":61.0,"us":13657150.0},"lang5":{"e":3577.0,"m":104.0,"us":316142548.0}},"y2010":{"pop":{"e":2946.0,"m":19.0},"ageU18":{"e":666,"m":149},"age1834":{"e":718,"m":300},"age3544":{"e":536,"m":145},"age4564":{"e":774,"m":180},"age65":{"e":252,"m":146},"pop3":{"e":2946.0,"m":19.0},"medAge":{"e":35.5,"m":2.3},"hh":{"e":1314.0,"m":205.0},"under5":{"e":199.0,"m":71.0},"over65P":{"e":252.0,"m":146.0},"povU":{"e":2936.0,"m":24.0},"povN":{"e":223.0,"m":103.0},"deepN":{"e":145.0,"m":280.0},"povFamU":{"e":814.0,"m":146.0},"povFamN":{"e":43.0,"m":40.0},"povKidFam":{"e":39.0,"m":173.0},"snapHH":{"e":0.0,"m":119.0},"mhi":{"e":82252.0,"m":17030.0},"didNotP":{"e":230.0,"m":96.0},"p1664":{"e":2109.0,"m":172.0},"mortU":{"e":576.0,"m":140.0},"mortB":{"e":172.0,"m":149.0},"rentU":{"e":521.0,"m":241.0},"rentB":{"e":134.0,"m":98.0},"mortCost":{"e":1883.0,"m":161.0},"grossRent":{"e":1297.0,"m":447.0},"occU":{"e":1314.0,"m":205.0},"rentals":{"e":521.0,"m":241.0},"mobile":{"e":73.0,"m":57.0},"mhv":{"e":365458.0,"m":54070.0},"hhV":{"e":1314.0,"m":205.0},"alone65":{"e":27.0,"m":30.0},"noCar":{"e":33.0,"m":51.0},"noHS":{"e":119.0,"m":382.0},"eduU25":{"e":1961.0,"m":191.0},"engNW":{"e":88.0,"m":561.0},"lang5":{"e":2747.0,"m":73.0}}};
 const C={navy:'#202347',blue:'#159fd9',coral:'#f2594b',yellow:'#f2bb16',orange:'#f28907',n80:'#4d4f6d',n60:'#7a7c92',n40:'#a5a7b6',n20:'#d2d3dc',n10:'#eceef4'};
-// BLS CPI-U, all items, U.S. city average, annual average (used only for "after inflation" notes)
-const CPI={2017:245.120,2018:251.107,2019:255.657,2020:258.811,2021:270.970,2022:292.655,2023:304.702,2024:313.689};
-const TABLES={
- B01001:'Sex by Age',B01002:'Median Age by Sex',B01003:'Total Population',B08013:'Aggregate Travel Time to Work',B08201:'Household Size by Vehicles Available',
- B08301:'Means of Transportation to Work',B15003:'Educational Attainment (25+)',B17001:'Poverty Status in the Past 12 Months',B19001:'Household Income',
- B19013:'Median Household Income',B19301:'Per Capita Income',B23025:'Employment Status (16+)',B25001:'Housing Units',B25002:'Occupancy Status',
- B25003:'Tenure',B25004:'Vacancy Status',B25010:'Average Household Size',B25024:'Units in Structure',B25035:'Median Year Structure Built',
- B25064:'Median Gross Rent',B25070:'Gross Rent as a Percentage of Household Income',B25077:'Median Value (Owner-Occupied)',C24050:'Industry by Occupation (Employed 16+)'
-};
+const Y0=2010,Y1=2024,SNAP_YEAR=2014;
+const RAW={2010:DATA.y2010,2024:DATA.y2024};
+// Baselines published in the plan's draft "Issue 3 Trends - A Snapshot of Existing Conditions" (p = PDF page)
+const SNAP={pop:{e:2911,p:'p. 4'},units:{e:3481,p:'p. 4'},seasonalUnits:{e:2458,p:'p. 12'},seasonalShare:{e:2458/3481,p:'p. 12'},ownerShare:{e:.58,p:'p. 12'},bachelors:{e:.51,p:'p. 14'},commuteMin:{e:10,p:'pp. 16–19'}};
+const SNAP_TITLE='City of McCall, Issue 3 Trends – A Snapshot of Existing Conditions (draft)';
+const FILES={D:'Demographics',P:'Populations at Risk',N:'Neighborhoods at Risk'};
+const win=y=>(y-4)+'–'+y;
 
-/* ================= CODE HELPERS ================= */
+/* ===== helpers ===== */
 const pad=n=>String(n).padStart(3,'0');
-const R=(t,a,b)=>Array.from({length:b-a+1},(_,i)=>t+'_'+pad(a+i));
 const one=(d,c)=>{const v=d.g(c);return v&&v.e!=null?{e:v.e,m:v.m||0}:null;};
 const sum=(d,cs)=>{let e=0,m2=0;for(const c of cs){const v=one(d,c);if(!v)return null;e+=v.e;m2+=v.m*v.m;}return{e,m:Math.sqrt(m2)};};
 const diff=(a,b)=>a&&b?{e:a.e-b.e,m:Math.hypot(a.m,b.m)}:null;
 const prop=(n,dn)=>{if(!n||!dn||!dn.e)return null;const p=n.e/dn.e,rad=n.m*n.m-p*p*dn.m*dn.m;return{e:p,m:(rad>=0?Math.sqrt(rad):Math.sqrt(n.m*n.m+p*p*dn.m*dn.m))/dn.e};};
 const ratio=(n,dn)=>{if(!n||!dn||!dn.e)return null;const r=n.e/dn.e;return{e:r,m:Math.sqrt(n.m*n.m+r*r*dn.m*dn.m)/dn.e};};
+const oneMinus=p=>p?{e:1-p.e,m:p.m}:null;
+const TT=['tt0','tt10','tt15','tt20','tt25','tt30','tt35','tt40','tt45','tt60'];
+const INCB=[['Under $35k',[0,1,2,3]],['$35k–$75k',[4,5]],['$75k–$150k',[6,7]],['$150k +',[8,9]]];
+const IND=[['Education, health & social care','indEdu'],['Public administration','indPub'],['Other services','indOth'],['Construction','indCon'],['Recreation, lodging & food','indArts'],['Finance & real estate','indFin'],['Professional & admin services','indProf'],['Retail trade','indRet'],['Manufacturing','indMfg'],['Agriculture & mining','indAg'],['Wholesale trade','indWh'],['Transport & utilities','indTr'],['Information','indInfo']];
+const AGE5=[['Under 18','ageU18'],['18–34','age1834'],['35–44','age3544'],['45–64','age4564'],['65 and over','age65']];
 
-const AGE=[['Under 18',[3,6],[27,30]],['18–24',[7,10],[31,34]],['25–34',[11,12],[35,36]],['35–44',[13,14],[37,38]],['45–54',[15,16],[39,40]],['55–64',[17,19],[41,43]],['65–74',[20,22],[44,46]],['75+',[23,25],[47,49]]];
-const ageCodes=i=>{const[,m,f]=AGE[i];const out=[];for(let n=m[0];n<=m[1];n++)out.push('B01001_'+pad(n));for(let n=f[0];n<=f[1];n++)out.push('B01001_'+pad(n));return out;};
-const ageShare=(d,idx)=>prop(sum(d,idx.flatMap(ageCodes)),one(d,'B01001_001'));
-const IND=[['Agriculture & mining',2],['Construction',3],['Manufacturing',4],['Wholesale trade',5],['Retail trade',6],['Transport & utilities',7],['Information',8],['Finance & real estate',9],['Professional & admin services',10],['Education, health & social care',11],['Recreation, lodging & food',12],['Other services',13],['Public administration',14]];
-const MIX=[['Single-family detached',['B25024_002']],['Townhome / attached',['B25024_003']],['2–4 units',['B25024_004','B25024_005']],['5–19 units',['B25024_006','B25024_007']],['20+ units',['B25024_008','B25024_009']],['Mobile home / other',['B25024_010','B25024_011']]];
-const INC=[['Under $35k',R('B19001',2,7)],['$35k–$75k',R('B19001',8,12)],['$75k–$150k',R('B19001',13,15)],['$150k +',R('B19001',16,17)]];
-const MODE=[['Drive alone',['B08301_003']],['Carpool',['B08301_004']],['Public transit',['B08301_010']],['Walk',['B08301_019']],['Bike',['B08301_018']],['Work from home',['B08301_021']]];
-const EDU=[['Less than high school',R('B15003',2,16)],['High school / GED',['B15003_017','B15003_018']],['Some college / associate',['B15003_019','B15003_020','B15003_021']],['Bachelor\'s degree',['B15003_022']],['Graduate / professional',['B15003_023','B15003_024','B15003_025']]];
-
-/* ================= METRICS (each returns {e: estimate, m: margin of error}) ================= */
-// t:1 = also fetched for every in-between ACS release (for trend lines). k = display kind.
+/* ===== metrics: each returns {e,m} ===== */
 const MET={
- pop:{k:'int',t:1,f:d=>one(d,'B01003_001')},
- medAge:{k:'num1',t:1,f:d=>one(d,'B01002_001')},
- households:{k:'int',t:1,f:d=>one(d,'B25003_001')},
- hhSize:{k:'num2',t:1,f:d=>one(d,'B25010_001')},
- units:{k:'int',t:1,f:d=>one(d,'B25002_001')},
- mhi:{k:'usd',t:1,f:d=>one(d,'B19013_001')},
- pci:{k:'usd',t:1,f:d=>one(d,'B19301_001')},
- mhv:{k:'usd',t:1,f:d=>one(d,'B25077_001')},
- rent:{k:'usd',t:1,f:d=>one(d,'B25064_001')},
- poverty:{k:'pct',t:1,f:d=>prop(one(d,'B17001_002'),one(d,'B17001_001'))},
- ownerShare:{k:'pct',t:1,f:d=>prop(one(d,'B25003_002'),one(d,'B25003_001'))},
- seasonalShare:{k:'pct',t:1,f:d=>prop(one(d,'B25004_006'),one(d,'B25002_001'))},
- seasonalUnits:{k:'int',f:d=>one(d,'B25004_006')},
- vacantShare:{k:'pct',t:1,f:d=>prop(one(d,'B25002_003'),one(d,'B25002_001'))},
- yearBuilt:{k:'year',f:d=>one(d,'B25035_001')},
- singleDet:{k:'pct',f:d=>prop(one(d,'B25024_002'),one(d,'B25024_001'))},
- driveAlone:{k:'pct',t:1,f:d=>prop(one(d,'B08301_003'),one(d,'B08301_001'))},
- walkBike:{k:'pct',t:1,f:d=>prop(sum(d,['B08301_018','B08301_019']),one(d,'B08301_001'))},
- wfh:{k:'pct',t:1,f:d=>prop(one(d,'B08301_021'),one(d,'B08301_001'))},
- commuteMin:{k:'min',t:1,f:d=>{const a=one(d,'B08013_001'),t=one(d,'B08301_001'),w=one(d,'B08301_021');return a&&t&&w?ratio(a,diff(t,w)):null;}},
- noVehicle:{k:'pct',f:d=>prop(one(d,'B08201_002'),one(d,'B08201_001'))},
- noVehicleN:{k:'int',f:d=>one(d,'B08201_002')},
- rentBurden:{k:'pct',f:d=>{const n=sum(d,['B25070_007','B25070_008','B25070_009','B25070_010']);const den=diff(one(d,'B25070_001'),one(d,'B25070_011'));return prop(n,den);}},
- afford:{k:'x',t:1,f:d=>ratio(one(d,'B25077_001'),one(d,'B19013_001'))},
- under18:{k:'pct',f:d=>ageShare(d,[0])},
- over65:{k:'pct',f:d=>ageShare(d,[6,7])},
- bachelors:{k:'pct',f:d=>prop(sum(d,R('B15003',22,25)),one(d,'B15003_001'))},
- employed:{k:'int',f:d=>one(d,'B23025_004')},
- unemployment:{k:'pct',t:1,f:d=>prop(one(d,'B23025_005'),one(d,'B23025_003'))},
- lfp:{k:'pct',f:d=>prop(one(d,'B23025_002'),one(d,'B23025_001'))},
- tourism:{k:'pct',f:d=>prop(one(d,'C24050_012'),one(d,'C24050_001'))},
- healthEdu:{k:'pct',f:d=>prop(one(d,'C24050_011'),one(d,'C24050_001'))},
- publicAdmin:{k:'pct',f:d=>prop(one(d,'C24050_014'),one(d,'C24050_001'))},
+ pop:{k:'int',f:d=>one(d,'pop')},
+ households:{k:'int',f:d=>one(d,'hh')},
+ medAge:{k:'num1',f:d=>one(d,'medAge')},
+ under18:{k:'pct',f:d=>prop(one(d,'ageU18'),one(d,'pop'))},
+ over65:{k:'pct',f:d=>prop(one(d,'over65P'),one(d,'pop'))},
+ over65Alone:{k:'pct',f:d=>prop(one(d,'alone65'),one(d,'hh'))},
+ hispanic:{k:'pct',f:d=>prop(one(d,'hispanic'),one(d,'pop'))},
+ poc:{k:'pct',f:d=>prop(diff(one(d,'pop'),one(d,'whiteNH')),one(d,'pop'))},
+ units:{k:'int',f:d=>one(d,'units')},
+ seasonalUnits:{k:'int',f:d=>one(d,'seasonal')},
+ seasonalShare:{k:'pct',f:d=>prop(one(d,'seasonal'),one(d,'units'))},
+ vacantShare:{k:'pct',f:d=>prop(one(d,'vac'),one(d,'units'))},
+ yearBuilt:{k:'year',f:d=>one(d,'medBuilt')},
+ builtRecent:{k:'pct',f:d=>prop(one(d,'b2010'),one(d,'units'))},
+ commuteMin:{k:'min',f:d=>one(d,'meanTT')},
+ wfh:{k:'pct',f:d=>prop(diff(one(d,'workers'),sum(d,TT)),one(d,'workers'))},
+ shortCommute:{k:'pct',f:d=>prop(one(d,'tt0'),one(d,'workers'))},
+ sameCounty:{k:'pct',f:d=>prop(one(d,'inCounty'),one(d,'workers'))},
+ noVehicle:{k:'pct',f:d=>prop(one(d,'noCar'),one(d,'hh'))},
+ mhv:{k:'usd',f:d=>one(d,'mhv')},
+ rent:{k:'usd',f:d=>one(d,'grossRent')},
+ mortCost:{k:'usd',f:d=>one(d,'mortCost')},
+ ownerShare:{k:'pct',f:d=>oneMinus(prop(one(d,'rentals'),one(d,'hh')))},
+ rentBurden:{k:'pct',f:d=>prop(one(d,'rentB'),one(d,'rentU'))},
+ mortBurden:{k:'pct',f:d=>prop(one(d,'mortB'),one(d,'mortU'))},
+ poverty:{k:'pct',f:d=>prop(one(d,'povN'),one(d,'povU'))},
+ familyPoverty:{k:'pct',f:d=>prop(one(d,'povFamN'),one(d,'povFamU'))},
+ bachelors:{k:'pct',f:d=>prop(one(d,'eduBach'),one(d,'eduU'))},
+ mhi:{k:'usd',f:d=>one(d,'mhi')},
+ pci:{k:'usd',f:d=>one(d,'pci')},
+ didNotWork:{k:'pct',f:d=>prop(one(d,'didNotP'),one(d,'p1664'))},
+ laborEarn:{k:'pct',f:d=>prop(one(d,'earnLab'),one(d,'earnHH'))},
+ socSec:{k:'pct',f:d=>prop(one(d,'earnSS'),one(d,'earnHH'))},
+ retInc:{k:'pct',f:d=>prop(one(d,'earnRet'),one(d,'earnHH'))},
+ tourism:{k:'pct',f:d=>prop(one(d,'indArts'),one(d,'empTot'))},
+ eduHealth:{k:'pct',f:d=>prop(one(d,'indEdu'),one(d,'empTot'))},
+ pubAdmin:{k:'pct',f:d=>prop(one(d,'indPub'),one(d,'empTot'))},
+ afford:{k:'x',f:d=>ratio(one(d,'mhv'),one(d,'mhi'))},
  // arrays used by charts
- ageAll:{k:'pct',f:d=>AGE.map((_,i)=>ageShare(d,[i]))},
- indAll:{k:'pct',f:d=>IND.map(([,n])=>prop(one(d,'C24050_'+pad(n)),one(d,'C24050_001')))},
- indCheck:{k:'int',f:d=>{const parts=sum(d,IND.map(([,n])=>'C24050_'+pad(n)));const t=one(d,'C24050_001');return parts&&t?{e:parts.e-t.e,m:0}:null;}},
- mixAll:{k:'pct',f:d=>MIX.map(([,cs])=>prop(sum(d,cs),one(d,'B25024_001')))},
- incAll:{k:'pct',f:d=>INC.map(([,cs])=>prop(sum(d,cs),one(d,'B19001_001')))},
- eduAll:{k:'pct',f:d=>EDU.map(([,cs])=>prop(sum(d,cs),one(d,'B15003_001')))},
- modeAll:{k:'pct',f:d=>{const tot=one(d,'B08301_001');const parts=MODE.map(([,cs])=>prop(sum(d,cs),tot));const named=sum(d,MODE.flatMap(([,cs])=>cs));const other=tot&&named?prop(diff(tot,named),tot):null;return parts.concat([other]);}},
- occAll:{k:'pct',f:d=>{const t=one(d,'B25002_001'),o=one(d,'B25002_002'),v=one(d,'B25002_003'),s=one(d,'B25004_006');if(!t||!o||!v||!s)return null;return[prop(o,t),prop(s,t),prop(diff(v,s),t)];}},
- rentBurdenN:{k:'int',f:d=>sum(d,['B25070_007','B25070_008','B25070_009','B25070_010'])}
+ ageAll:{k:'pct',f:d=>AGE5.map(([,c])=>prop(one(d,c),one(d,'pop')))},
+ raceAll:{k:'pct',f:d=>{const t=one(d,'pop');if(!t)return null;const w=one(d,'whiteNH'),h=one(d,'hispanic'),m=one(d,'twoNH');if(!w||!h||!m)return null;const o=diff(t,sum(d,['whiteNH','hispanic','twoNH']));return[prop(w,t),prop(h,t),prop(m,t),prop(o,t)];}},
+ occAll:{k:'pct',f:d=>{const t=one(d,'units'),o=one(d,'occ'),s=one(d,'seasonal'),v=one(d,'vac');if(!t||!o||!s||!v)return null;return[prop(o,t),prop(s,t),prop(diff(v,s),t)];}},
+ builtAll:{k:'pct',f:d=>{const t=one(d,'units');const ks=['b2010','b2000','b1990','b1980','b1970','b1940'];if(!t)return null;const parts=ks.map(c=>prop(one(d,c),t));const old=diff(t,sum(d,ks));return parts.concat([prop(old,t)]);}},
+ timeAll:{k:'pct',f:d=>{const t=one(d,'workers');if(!t)return null;const g=cs=>prop(sum(d,cs),t);return[g(['tt0']),g(['tt10']),g(['tt15']),g(['tt20']),g(['tt25','tt30']),g(['tt35','tt40']),g(['tt45']),g(['tt60']),prop(diff(t,sum(d,TT)),t)];}},
+ incAll:{k:'pct',f:d=>{const t=one(d,'hhTot');if(!t)return null;return INCB.map(([,ix])=>prop(sum(d,ix.map(i=>'inc'+i)),t));}},
+ indAll:{k:'pct',f:d=>{const t=one(d,'empTot');if(!t)return null;return IND.map(([,c])=>prop(one(d,c),t));}},
+ eduAll:{k:'pct',f:d=>{const t=one(d,'eduU');if(!t)return null;return[prop(one(d,'noHS'),t),prop(one(d,'eduAssoc'),t),prop(one(d,'eduBach'),t),prop(one(d,'eduGrad'),t)];}},
+ povAge:{k:'pct',f:d=>{const a=one(d,'povU18'),b=one(d,'pov65');return a&&b?[a,b]:null;}},
+ earnAll:{k:'pct',f:d=>{const t=one(d,'earnHH');if(!t)return null;return[prop(one(d,'earnLab'),t),prop(one(d,'earnSS'),t),prop(one(d,'earnRet'),t)];}}
 };
-const MODE_NAMES=MODE.map(m=>m[0]).concat(['Other']);
 
-function recordCodes(ids){
-  const set=new Set();const rec={g:c=>{set.add(c);return{e:1,m:0};}};
-  ids.forEach(id=>{try{MET[id].f(rec);}catch(e){}});
-  return [...set];
+/* ===== data access ===== */
+const VAL={};
+function val(y,id){const k=y+'|'+id;if(k in VAL)return VAL[k];let v=null;try{const raw=RAW[y];if(raw)v=MET[id].f({g:c=>raw[c]||null});}catch(e){v=null;}return VAL[k]=v;}
+// US counts for percent-type values store the counts; direct-value codes store the value itself
+function usVal(id){ // returns {e} or null for metrics with a U.S. figure
+  const f=MET[id].f;
+  try{return f({g:c=>{const v=RAW[2024][c];if(!v||v.us==null)return null;return{e:v.us,m:0};}});}catch(e){return null;}
 }
-const ALL_IDS=Object.keys(MET), TREND_IDS=ALL_IDS.filter(k=>MET[k].t);
-const FULL_CODES=recordCodes(ALL_IDS), TREND_CODES=recordCodes(TREND_IDS);
 
-/* ================= DATA LAYER ================= */
-const API=y=>'https://api.census.gov/data/'+y+'/acs/acs5';
-const num=v=>{if(v===null||v===undefined||v==='')return null;const n=Number(v);return(isNaN(n)||n<-100000000)?null:n;};
-const RAW={}, VAL={};
-let YEARS=[], Y0=CFG.baseYear, Y1=null;
-
-function cacheKey(y,codes){return 'mccallACS|'+y+'|'+codes.length+'|'+codes[0]+'|'+codes[codes.length-1];}
-async function fetchYear(y,codes){
-  const key=cacheKey(y,codes);
-  try{const hit=sessionStorage.getItem(key);if(hit)return JSON.parse(hit);}catch(e){}
-  const chunks=[];for(let i=0;i<codes.length;i+=24)chunks.push(codes.slice(i,i+24));
-  const out={};
-  await Promise.all(chunks.map(async ch=>{
-    const vars=ch.flatMap(c=>[c+'E',c+'M']).join(',');
-    const url=API(y)+'?get='+vars+'&for=place:'+CFG.place+'&in=state:'+CFG.state+(CFG.apiKey?'&key='+CFG.apiKey:'');
-    const r=await fetch(url);
-    if(!r.ok)throw new Error('Census API returned '+r.status+' for '+y);
-    const j=await r.json();const head=j[0],row=j[1];
-    ch.forEach(c=>{out[c]={e:num(row[head.indexOf(c+'E')]),m:num(row[head.indexOf(c+'M')])};});
-  }));
-  try{sessionStorage.setItem(key,JSON.stringify(out));}catch(e){}
-  return out;
-}
-async function findLatest(){
-  const now=new Date().getFullYear();
-  for(const y of [now-1,now-2,now-3]){
-    if(y<=CFG.baseYear)break;
-    try{
-      const r=await fetch(API(y)+'?get=B01003_001E&for=place:'+CFG.place+'&in=state:'+CFG.state+(CFG.apiKey?'&key='+CFG.apiKey:''));
-      if(r.ok){const j=await r.json();if(j&&j[1]&&num(j[1][0])!=null)return y;}
-    }catch(e){}
-  }
-  throw new Error('Could not find a published ACS 5-year release.');
-}
-function val(y,id){
-  const k=y+'|'+id;if(k in VAL)return VAL[k];
-  let v=null;
-  try{const raw=RAW[y];if(raw)v=MET[id].f({g:c=>raw[c]||null});}catch(e){v=null;}
-  return VAL[k]=v;
-}
-const win=y=>(y-4)+'–'+y;
-
-/* ================= FORMAT ================= */
+/* ===== format ===== */
 const nf=n=>Math.round(n).toLocaleString('en-US');
-function fmt(k,v){
-  if(v==null||isNaN(v))return 'n/a';
-  switch(k){
-    case 'int':return nf(v);
-    case 'usd':return '$'+nf(v);
-    case 'pct':return (v*100).toFixed(1)+'%';
-    case 'num1':return v.toFixed(1);
-    case 'num2':return v.toFixed(2);
-    case 'min':return v.toFixed(1)+' min';
-    case 'year':return String(Math.round(v));
-    case 'x':return v.toFixed(1)+'×';
-  }return String(v);
-}
-function fmtM(k,m){ // margin of error text
-  if(m==null||!isFinite(m)||m===0)return '';
-  switch(k){case 'int':return '±'+nf(m);case 'usd':return '±$'+nf(m);case 'pct':return m*100<0.05?'':'±'+(m*100).toFixed(1)+' pts';case 'num1':return '±'+m.toFixed(1);case 'num2':return '±'+m.toFixed(2);case 'min':return '±'+m.toFixed(1);case 'year':return '±'+Math.round(m);case 'x':return '±'+m.toFixed(1);}return '';
-}
-function chg(id){
-  const a=val(Y0,id),b=val(Y1,id);if(!a||!b)return null;
-  const abs=b.e-a.e,pct=a.e?abs/a.e:null;
-  const se=Math.hypot(a.m/1.645,b.m/1.645);
-  const sig=se===0?abs!==0:Math.abs(abs/se)>1.645;
-  return{a,b,abs,pct,sig,k:MET[id].k,up:abs>0};
-}
+function fmt(k,v){if(v==null||isNaN(v))return 'n/a';switch(k){case 'int':return nf(v);case 'usd':return '$'+nf(v);case 'pct':return (v*100).toFixed(1)+'%';case 'num1':return v.toFixed(1);case 'num2':return v.toFixed(2);case 'min':return v.toFixed(1)+' min';case 'year':return String(Math.round(v));case 'x':return v.toFixed(1)+'×';}return String(v);}
+function fmtM(k,m){if(m==null||!isFinite(m)||m===0)return '';switch(k){case 'int':return '±'+nf(m);case 'usd':return '±$'+nf(m);case 'pct':return m*100<0.05?'':'±'+(m*100).toFixed(1)+' pts';case 'num1':return '±'+m.toFixed(1);case 'num2':return '±'+m.toFixed(2);case 'min':return '±'+m.toFixed(1);case 'year':return '±'+Math.round(m);case 'x':return '±'+m.toFixed(1);}return '';}
 const pc=(x,d)=>{const v=Math.abs(x)*100;return v.toFixed(d!=null?d:(v<10?1:0))+'%';};
 const sgnPc=x=>(x>=0?'+':'−')+pc(x);
-function realPct(id){ // inflation-adjusted % change (dollar metrics only)
-  const a=val(Y0,id),b=val(Y1,id);if(!a||!b||!CPI[Y0]||!CPI[Y1])return null;
-  return b.e/(a.e*CPI[Y1]/CPI[Y0])-1;
-}
-const realTxt=id=>{const r=realPct(id);return r==null?'':' ('+(Math.abs(r)<.005?'about flat':sgnPc(r))+' after inflation)';};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-/* ================= ICONS ================= */
+/* ===== baseline logic: plan snapshot (2014*) -> ACS 2006-2010 -> U.S. ===== */
+let YT='2010'; // text label of the baseline of the card being written
+function baseOf(id,force){
+  if(force!=='acs'&&SNAP[id])return{e:SNAP[id].e,m:0,by:SNAP_YEAR,label:'2014*',mode:'snap'};
+  const v=val(Y0,id);if(v)return{e:v.e,m:v.m,by:Y0,label:'2010',mode:'acs'};
+  if(force==='acs')return null;
+  const u=usVal(id);if(u)return{e:u.e,m:0,by:null,label:'U.S.',mode:'us'};
+  return null;
+}
+function chg(id,force){
+  const b=val(Y1,id),a=baseOf(id,force);if(!a||!b)return null;
+  const abs=b.e-a.e,pct=a.e?abs/a.e:null,se=Math.hypot(a.m/1.645,b.m/1.645);
+  const sig=se===0?abs!==0:Math.abs(abs/se)>1.645;
+  return{a,b,abs,pct,sig,k:MET[id].k,up:abs>0,mode:a.mode,by:a.by,label:a.label};
+}
+function ratioNow(){const a=val(Y0,'afford'),b=val(Y1,'afford');return a&&b?{a:a.e.toFixed(1),b:b.e.toFixed(1)}:null;}
+
+/* ===== sources ===== */
+function src(items,note){
+  const parts=items.map(([r,s,t])=>'<span class="tb"><b>'+FILES[r]+'</b> sheet '+s+(t?' · <a href="https://data.census.gov/table/ACSDT5Y2024.'+t+'?g=160XX00US1648790" target="_blank" rel="noopener">Census table '+t+'</a>':'')+'</span>').join('');
+  return '<div class="src"><b>Source:</b> U.S. Census Bureau, American Community Survey 5-Year Estimates (2020–2024; 2006–2010 for comparison), as compiled in Headwaters Economics\' <a href="https://headwaterseconomics.org/eps" target="_blank" rel="noopener">Economic Profile System</a> reports for McCall, ID. '+parts+(note?' <span>'+note+'</span>':'')+'</div>';
+}
+function snapCite(ids){
+  const pg=[...new Set(ids.filter(i=>SNAP[i]).map(i=>SNAP[i].p))];if(!pg.length)return '';
+  return '<div class="src"><b>* 2014 baseline:</b> '+esc(SNAP_TITLE)+', '+pg.join(', ')+' (ACS 2010–2014-era figures as published in the plan document; no margins of error given, so changes are judged against the latest margin of error only).</div>';
+}
+const DOC_SNAP='City of McCall, <i>Issue 3 Trends – A Snapshot of Existing Conditions</i> (draft)';
+const DOC_TM1='Kittelson &amp; Associates, <i>McCall Transportation Master Plan, TM#1 Existing and Future Conditions</i> (client draft, July 13, 2026; Project 32494)';
+const docSrc=(who,pages,note)=>'<div class="src"><b>Source:</b> '+who+', '+pages+'.'+(note?' <span>'+note+'</span>':'')+'</div>';
+
+/* ===== ICONS ===== */
 const IC={
  users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17.2 14.2c2.4.3 3.8 2.2 3.8 4.8"/>',
  home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-6h4v6"/>',
@@ -495,7 +492,6 @@ const IC={
  tree:'<path d="M12 3 6.5 11h3L5 17h14l-4.5-6h3z"/><path d="M12 17v4"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
  car:'<path d="M4 16v-3.5L6.5 7h11L20 12.5V16"/><rect x="3" y="13" width="18" height="5" rx="1.5"/><circle cx="7.5" cy="18.5" r="1.4"/><circle cx="16.5" cy="18.5" r="1.4"/>',
- walk:'<circle cx="13" cy="4.5" r="1.8"/><path d="M12 8l-2.5 4 3 2.5L11 21M12 8l3.5 2.5L18 10M9.5 12L7 14"/>',
  bike:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h4l4 8M10 8H8M13.5 10.5L10 16"/>',
  laptop:'<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M2.5 19h19"/>',
  route:'<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/>',
@@ -507,90 +503,73 @@ const IC={
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
  wave:'<path d="M2 9c2.5-2.4 4.5-2.4 7 0s4.5 2.4 7 0 4.5-2.4 6 0M2 15c2.5-2.4 4.5-2.4 7 0s4.5 2.4 7 0 4.5-2.4 6 0"/>',
  build:'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M11 21v-3h2v3"/>',
- bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
  flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
  arrow:'<path d="M3 12h16M13 6l6 6-6 6"/>'
 };
 const ico=(n,cls)=>'<svg viewBox="0 0 24 24" aria-hidden="true"'+(cls?' class="'+cls+'"':'')+'>'+IC[n]+'</svg>';
 
-/* ================= SOURCES ================= */
-function src(tables,note){
-  const t=tables.map(id=>{
-    const g='?g=160XX00US'+CFG.state+CFG.place;
-    const l0='https://data.census.gov/table/ACSDT5Y'+Y0+'.'+id+g, l1='https://data.census.gov/table/ACSDT5Y'+Y1+'.'+id+g;
-    const a1=API(Y1)+'?get=group('+id+')&for=place:'+CFG.place+'&in=state:'+CFG.state;
-    return '<span class="tb"><b>'+id+'</b> '+(TABLES[id]||'')+' <a href="'+l0+'" target="_blank" rel="noopener">'+Y0+' table</a> · <a href="'+l1+'" target="_blank" rel="noopener">'+Y1+' table</a> · <a href="'+a1+'" target="_blank" rel="noopener">API ('+Y1+')</a></span>';
-  }).join('');
-  return '<div class="src"><b>Source:</b> U.S. Census Bureau, American Community Survey 5-Year Estimates, '+win(Y0)+' and '+win(Y1)+'. '+t+(note?' <span>'+note+'</span>':'')+'</div>';
-}
-
-/* ================= SMALL CHART PARTS ================= */
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ===== chart parts ===== */
 function niceTicks(lo,hi,n){n=n||5;const span=(hi-lo)||Math.abs(hi)||1,raw=span/n,mag=Math.pow(10,Math.floor(Math.log10(raw))),nm=raw/mag,step=(nm<1.5?1:nm<3?2:nm<7?5:10)*mag;const s=Math.floor(lo/step)*step,e=Math.ceil(hi/step)*step,t=[];for(let v=s;v<=e+step/2;v+=step)t.push(+v.toFixed(10));return t;}
-
-function sparkline(vals,color){
-  const pts=vals.filter(p=>p.y!=null);if(pts.length<2)return '';
+function sparkline(pts,color){
+  if(pts.length<3)return '';
   const w=120,h=34,lo=Math.min(...pts.map(p=>p.y)),hi=Math.max(...pts.map(p=>p.y)),sp=(hi-lo)||1;
   const xs=pts.map((p,i)=>2+(w-4)*i/(pts.length-1)),ys=pts.map(p=>h-4-(h-8)*(p.y-lo)/sp);
   const d=xs.map((x,i)=>(i?'L':'M')+x.toFixed(1)+' '+ys[i].toFixed(1)).join('');
   const dots=pts.map((p,i)=>'<circle cx="'+xs[i].toFixed(1)+'" cy="'+ys[i].toFixed(1)+'" r="'+(i===pts.length-1?3.4:2)+'" fill="'+(i===pts.length-1?color:'#fff')+'" stroke="'+color+'" stroke-width="1.5" data-tip="'+esc(p.tip)+'"/>').join('');
-  return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" role="img" aria-label="Trend across ACS releases"><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'+dots+'</svg>';
+  return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" role="img" aria-label="Trend"><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'+dots+'</svg>';
 }
-
+const yrTip=p=>p.snap?'Plan snapshot (ACS 2010–2014)':'ACS '+win(p.x);
 function lineChart(o){
-  const series=o.series.filter(s=>s.pts.length);if(!series.length)return '<p class="na">Not enough ACS releases returned data for this trend.</p>';
+  const series=o.series.filter(s=>s.pts.length);if(!series.length)return '<p class="na">Not enough data for this trend.</p>';
   const w=640,h=o.h||270,L=o.L||58,Rr=o.R||20,T=14,B=30;
   const xs=[...new Set(series.flatMap(s=>s.pts.map(p=>p.x)))].sort((a,b)=>a-b);
   let lo=Math.min(...series.flatMap(s=>s.pts.map(p=>p.y))),hi=Math.max(...series.flatMap(s=>s.pts.map(p=>p.y)));
-  if(o.yMin!=null)lo=Math.min(lo,o.yMin);const t=niceTicks(lo,hi,5);lo=t[0];hi=t[t.length-1];
-  const X=x=>L+(w-L-Rr)*(xs.length>1?xs.indexOf(x)/(xs.length-1):.5),Y=v=>T+(h-T-B)*(1-(v-lo)/((hi-lo)||1));
+  if(o.yMin!=null)lo=Math.min(lo,o.yMin);if(o.baseline!=null){lo=Math.min(lo,o.baseline);hi=Math.max(hi,o.baseline);}const t=niceTicks(lo,hi,5);lo=t[0];hi=t[t.length-1];
+  const x0=xs[0],x1=xs[xs.length-1];const X=x=>L+(w-L-Rr)*(x1>x0?(x-x0)/(x1-x0):.5),Y=v=>T+(h-T-B)*(1-(v-lo)/((hi-lo)||1));
   let g='';
   t.forEach(v=>{g+='<line x1="'+L+'" x2="'+(w-Rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+C.n10+'" stroke-width="1.5"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="15" fill="'+C.n60+'">'+esc(o.fmt(v))+'</text>';});
-  xs.forEach(x=>{g+='<text x="'+X(x)+'" y="'+(h-8)+'" text-anchor="middle" font-size="15" fill="'+C.n60+'">'+x+'</text>';});
-  if(o.baseline!=null){g+='<line x1="'+L+'" x2="'+(w-Rr)+'" y1="'+Y(o.baseline)+'" y2="'+Y(o.baseline)+'" stroke="'+C.n40+'" stroke-dasharray="5 5" stroke-width="1.5"/>';}
+  xs.forEach(x=>{g+='<text x="'+X(x)+'" y="'+(h-8)+'" text-anchor="middle" font-size="15" fill="'+C.n60+'">'+(x===SNAP_YEAR?x+'*':x)+'</text>';});
+  if(o.baseline!=null){g+='<line x1="'+L+'" x2="'+(w-Rr)+'" y1="'+Y(o.baseline)+'" y2="'+Y(o.baseline)+'" stroke="'+C.n40+'" stroke-dasharray="5 5" stroke-width="1.5"/>'+(o.baselineLabel?'<text x="'+(w-Rr)+'" y="'+(Y(o.baseline)-6)+'" text-anchor="end" font-size="13.5" fill="'+C.n60+'">'+esc(o.baselineLabel)+'</text>':'');}
   const labelY={};
   if(o.endLabel){const ends=series.map(s=>({s,y:Y(s.pts[s.pts.length-1].y)})).sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++){if(ends[i].y-ends[i-1].y<17)ends[i].y=ends[i-1].y+17;}ends.forEach(e=>labelY[e.s.name]=e.y);}
   series.forEach(s=>{
     const d=s.pts.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.y).toFixed(1)).join('');
     g+='<path d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>';
-    s.pts.forEach((p,i)=>{g+='<circle cx="'+X(p.x).toFixed(1)+'" cy="'+Y(p.y).toFixed(1)+'" r="'+(i===s.pts.length-1?5.5:4)+'" fill="'+(i===s.pts.length-1?s.color:'#fff')+'" stroke="'+s.color+'" stroke-width="2.4" data-tip="'+esc(s.name+' · ACS '+win(p.x)+': '+(p.tip||o.fmt(p.y)))+'"/>';});
+    s.pts.forEach((p,i)=>{g+='<circle cx="'+X(p.x).toFixed(1)+'" cy="'+Y(p.y).toFixed(1)+'" r="'+(i===s.pts.length-1?5.5:4)+'" fill="'+(i===s.pts.length-1?s.color:'#fff')+'" stroke="'+s.color+'" stroke-width="2.4" data-tip="'+esc(s.name+' · '+yrTip(p)+': '+(p.tip||o.fmt(p.y)))+'"/>';});
     if(o.endLabel){const p=s.pts[s.pts.length-1];g+='<text x="'+(X(p.x)+9)+'" y="'+((labelY[s.name]!=null?labelY[s.name]:Y(p.y))+5)+'" font-size="15.5" font-weight="700" fill="'+s.color+'">'+esc(o.endLabel(p,s))+'</text>';}
   });
   return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(o.aria||'Line chart')+'">'+g+'</svg>';
 }
-
-function hbars(rows,o){ // rows:[{label,a,b,ta,tb}] a=Y0 share, b=Y1 share
-  o=o||{};const max=Math.max(...rows.flatMap(r=>[r.a||0,r.b||0]),.0001);
+// two-bar comparison. rows:[{label,a,b}] a=comparison (gray), b=McCall latest (color). o.al / o.bl name the two series.
+function hbars(rows,o){
+  o=o||{};const al=o.al||'U.S.',bl=o.bl||'McCall';const max=Math.max(...rows.flatMap(r=>[r.a||0,r.b||0]),.0001);
   return rows.map(r=>{
     const wa=r.a!=null?(r.a/max*58):0,wb=r.b!=null?(r.b/max*58):0;
-    return '<div class="hb"><div class="hb-l">'+esc(r.label)+'</div><div class="hb-t"><i class="a" style="width:'+wa+'%" data-tip="'+esc(r.label+' · '+Y0+': '+(r.a!=null?(r.a*100).toFixed(1)+'%':'n/a'))+'"></i><i class="b" style="width:'+wb+'%;background:'+(o.color||'var(--c,var(--blue))')+'" data-tip="'+esc(r.label+' · '+Y1+': '+(r.b!=null?(r.b*100).toFixed(1)+'%':'n/a'))+'"></i><span class="hb-v">'+(r.b!=null?'<b>'+(r.b*100).toFixed(1)+'%</b>':'n/a')+' <span style="color:var(--navy-60)">vs '+(r.a!=null?(r.a*100).toFixed(1)+'%':'n/a')+'</span></span></div></div>';
+    return '<div class="hb"><div class="hb-l">'+esc(r.label)+'</div><div class="hb-t"><i class="a" style="width:'+wa+'%" data-tip="'+esc(r.label+' · '+al+': '+(r.a!=null?(r.a*100).toFixed(1)+'%':'n/a'))+'"></i><i class="b" style="width:'+wb+'%;background:'+(o.color||'var(--c,var(--blue))')+'" data-tip="'+esc(r.label+' · '+bl+': '+(r.b!=null?(r.b*100).toFixed(1)+'%':'n/a'))+'"></i><span class="hb-v">'+(r.b!=null?'<b>'+(r.b*100).toFixed(1)+'%</b>':'n/a')+' <span style="color:var(--navy-60)">vs '+(r.a!=null?(r.a*100).toFixed(1)+'%':'n/a')+'</span></span></div></div>';
   }).join('');
 }
-const barLegend=color=>'<span><i style="background:'+C.n40+'"></i>'+Y0+' (ACS '+win(Y0)+')</span><span><i style="background:'+(color||'var(--c,var(--blue))')+'"></i>'+Y1+' (ACS '+win(Y1)+')</span>';
-
-function columns(cats,a,b,color){
+const barLegend=(al,bl,color)=>'<span><i style="background:'+C.n40+'"></i>'+esc(al)+'</span><span><i style="background:'+(color||'var(--c,var(--blue))')+'"></i>'+esc(bl)+'</span>';
+function columns(cats,a,b,color,al,bl){
   const w=640,h=270,L=46,Rr=10,T=12,B=40,n=cats.length;
   const vals=a.concat(b).filter(v=>v!=null),t=niceTicks(0,Math.max(...vals)*100,4);const hi=t[t.length-1];
   const Y=v=>T+(h-T-B)*(1-v/hi),gw=(w-L-Rr)/n,bw=Math.min(34,gw*.36);
   let g='';t.forEach(v=>{g+='<line x1="'+L+'" x2="'+(w-Rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+C.n10+'" stroke-width="1.5"/><text x="'+(L-7)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="15" fill="'+C.n60+'">'+v+'%</text>';});
   cats.forEach((c,i)=>{
     const cx=L+gw*i+gw/2;
-    [[a[i],C.n40,Y0,-bw-1],[b[i],color||C.blue,Y1,1]].forEach(([v,col,yr,dx])=>{
+    [[a[i],C.n40,al,-bw-1],[b[i],color||C.blue,bl,1]].forEach(([v,col,yr,dx])=>{
       if(v==null)return;const hh=(h-B)-Y(v*100);
       g+='<rect x="'+(cx+dx)+'" y="'+Y(v*100)+'" width="'+bw+'" height="'+Math.max(hh,1)+'" rx="3" fill="'+col+'" data-tip="'+esc(c+' · '+yr+': '+(v*100).toFixed(1)+'%')+'"/>';
     });
     g+='<text x="'+cx+'" y="'+(h-18)+'" text-anchor="middle" font-size="15" fill="'+C.n80+'">'+esc(c)+'</text>';
   });
-  return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Grouped column chart comparing '+Y0+' and '+Y1+'">'+g+'</svg>';
+  return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Grouped column chart comparing '+esc(al)+' and '+esc(bl)+'">'+g+'</svg>';
 }
-
-function donut(parts,center){ // parts [{name,v(0-1),color}]
+function donut(parts,center){
   let off=25,g='';const total=parts.reduce((s,p)=>s+p.v,0)||1;
   parts.forEach(p=>{const pc100=p.v/total*100;g+='<circle cx="21" cy="21" r="15.9155" fill="none" stroke="'+p.color+'" stroke-width="6.2" stroke-dasharray="'+pc100.toFixed(3)+' '+(100-pc100).toFixed(3)+'" stroke-dashoffset="'+off.toFixed(3)+'" data-tip="'+esc(p.name+': '+(p.v/total*100).toFixed(1)+'%')+'"/>';off-=pc100;});
   return '<svg viewBox="0 0 42 42" role="img" aria-label="Donut chart">'+g+'<text x="21" y="22" text-anchor="middle" font-size="8.6" fill="'+C.navy+'" style="font-family:var(--f-head);letter-spacing:.02em">'+esc(center[0])+'</text><text x="21" y="27" text-anchor="middle" font-size="3.3" fill="'+C.n60+'">'+esc(center[1])+'</text></svg>';
 }
-
-function pictogram(parts,n,kind){ // parts [{name,v,color}]
+function pictogram(parts,n,kind){
   const total=parts.reduce((s,p)=>s+p.v,0)||1;
   const raw=parts.map(p=>p.v/total*n),cnt=raw.map(Math.floor);let rem=n-cnt.reduce((a,b)=>a+b,0);
   raw.map((r,i)=>[r-Math.floor(r),i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(rem>0){cnt[i]++;rem--;}});
@@ -601,271 +580,418 @@ function pictogram(parts,n,kind){ // parts [{name,v,color}]
   return html+'</div>';
 }
 const legendHtml=parts=>parts.map(p=>'<span><i style="background:'+p.color+'"></i>'+esc(p.name)+' <b>'+(p.v*100).toFixed(1)+'%</b></span>').join('');
+function simpleBars(rows,color,unit){
+  const max=Math.max(...rows.map(r=>r.v),1e-9);
+  return rows.map(r=>'<div class="hb"><div class="hb-l">'+esc(r.label)+'</div><div class="hb-t"><i class="b" style="width:'+(r.v/max*58)+'%;background:'+color+'" data-tip="'+esc(r.label+': '+(unit==='pct'?(r.v*100).toFixed(0)+'%':nf(r.v)+' acres'))+'"></i><span class="hb-v"><b>'+(unit==='pct'?(r.v*100).toFixed(0)+'%':nf(r.v))+'</b></span></div></div>').join('');
+}
+// pyramid: rows [[male,female]...] shares, youngest first (drawn oldest on top)
+function pyramid(rows){
+  const w=640,h=250,cx=w/2,T=8,rh=(h-T-34)/rows.length;
+  const mx=Math.max(...rows.flat().filter(v=>v!=null),.001),sc=(cx-70-34)/mx;let g='';
+  for(let i=rows.length-1,k=0;i>=0;i--,k++){
+    const y=T+k*rh,m=rows[i][0],f=rows[i][1];
+    if(m!=null)g+='<rect x="'+(cx-40-m*sc)+'" y="'+(y+3)+'" width="'+(m*sc)+'" height="'+(rh-6)+'" rx="3" fill="'+C.blue+'" data-tip="'+esc(AGE5[i][0]+' · Men: '+(m*100).toFixed(1)+'% of residents')+'"/>';
+    if(f!=null)g+='<rect x="'+(cx+40)+'" y="'+(y+3)+'" width="'+(f*sc)+'" height="'+(rh-6)+'" rx="3" fill="'+C.coral+'" data-tip="'+esc(AGE5[i][0]+' · Women: '+(f*100).toFixed(1)+'% of residents')+'"/>';
+    g+='<text x="'+cx+'" y="'+(y+rh/2+5)+'" text-anchor="middle" font-size="11.5" fill="'+C.n80+'">'+esc(AGE5[i][0])+'</text>';
+  }
+  g+='<text x="'+(cx-70)+'" y="'+(h-8)+'" text-anchor="end" font-size="15" font-weight="700" fill="'+C.blue+'">Men</text><text x="'+(cx+70)+'" y="'+(h-8)+'" font-size="15" font-weight="700" fill="'+C.coral+'">Women</text>';
+  return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Population pyramid by age and sex, 2024">'+g+'</svg>';
+}
+// diverging change bars. rows:[{label,pct,sig,color,base}]
+function changeBars(rows){
+  const w=640,rowH=44,L=215,R=64,NEG=56,h=rows.length*rowH+8;
+  const mn=Math.min(0,...rows.map(r=>r.pct)),mx=Math.max(0,...rows.map(r=>r.pct)),sc=(w-L-R-(mn<0?NEG:0))/((mx-mn)||1),x0=L+(mn<0?NEG:0)-mn*sc;
+  let g='<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff"/><rect width="3" height="7" fill="'+C.n40+'"/></pattern></defs><line x1="'+x0+'" x2="'+x0+'" y1="0" y2="'+h+'" stroke="'+C.n40+'" stroke-width="2"/>';
+  rows.forEach((r,i)=>{
+    const y=i*rowH+6,bw=Math.abs(r.pct)*sc,x=r.pct>=0?x0:x0-bw;
+    g+='<text x="'+(L-12)+'" y="'+(y+16)+'" text-anchor="end" font-size="15" fill="'+C.navy+'">'+esc(r.label)+'</text><text x="'+(L-12)+'" y="'+(y+32)+'" text-anchor="end" font-size="12.5" fill="'+C.n60+'">'+esc(r.base)+'</text>';
+    g+='<rect x="'+x+'" y="'+(y+4)+'" width="'+Math.max(bw,2)+'" height="26" rx="4" fill="'+(r.sig?r.color:'url(#hatch)')+'" stroke="'+r.color+'" stroke-width="'+(r.sig?0:1.5)+'" data-tip="'+esc(r.label+': '+sgnPc(r.pct)+' since '+r.base+(r.sig?'':' (within margin of error)'))+'"/>';
+    const tx=r.pct>=0?x+Math.max(bw,2)+7:x-7;
+    g+='<text x="'+tx+'" y="'+(y+23)+'" text-anchor="'+(r.pct>=0?'start':'end')+'" font-size="15.5" font-weight="700" fill="'+r.color+'">'+(r.pct>=0?'+':'−')+(Math.abs(r.pct)*100).toFixed(0)+'%</text>';
+  });
+  return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Percent change from baseline">'+g+'</svg>';
+}
 
-/* ================= CARD BUILDER ================= */
+/* ===== card builder ===== */
 function card(def){
   const c=chg(def.id),m=MET[def.id];
   const col=def.color||C.blue,bg=def.bg||'var(--blue-10)';
-  if(!c)return '<article class="stat" style="--c:'+col+';--bg:'+bg+'"><div class="stat-top"><span class="ico">'+ico(def.icon)+'</span><h4>'+esc(def.label)+'</h4></div><p class="na">This statistic was not returned by the Census API for both releases.</p></article>';
-  const series=YEARS.map(y=>{const v=val(y,def.id);return v?{y:v.e,tip:'ACS '+win(y)+': '+fmt(m.k,v.e)}:{y:null};});
-  const isPct=m.k==='pct';
-  let chip,arrow=c.abs>0?'▲':'▼';
-  if(!c.sig)chip='<span class="chip flat" data-tip="The difference between releases is smaller than the combined margin of error.">≈ essentially unchanged</span>';
+  if(!c)return '<article class="stat" style="--c:'+col+';--bg:'+bg+'"><div class="stat-top"><span class="ico">'+ico(def.icon)+'</span><h4>'+esc(def.label)+'</h4></div><p class="na">This statistic is not in the supplied data.</p></article>';
+  YT=c.label;
+  const pts=[];
+  if(c.mode==='snap')pts.push({x:SNAP_YEAR,y:c.a.e,tip:'Plan snapshot (ACS 2010–2014): '+fmt(m.k,c.a.e)});
+  [Y0,Y1].forEach(y=>{const v=val(y,def.id);if(v)pts.push({x:y,y:v.e,tip:'ACS '+win(y)+': '+fmt(m.k,v.e)});});
+  pts.sort((a,b)=>a.x-b.x);
+  const isPct=m.k==='pct',us=c.mode==='us',arrow=c.abs>0?'▲':'▼';
+  let chip;
+  if(!c.sig)chip='<span class="chip flat" data-tip="The difference is smaller than the combined margin of error.">≈ '+(us?'not clearly different':'essentially unchanged')+'</span>';
+  else if(us)chip='<span class="chip">'+arrow+' '+(c.up?'above':'below')+' U.S.</span>';
   else if(isPct)chip='<span class="chip">'+arrow+' '+(c.abs>0?'+':'−')+(Math.abs(c.abs)*100).toFixed(1)+' pts</span>';
   else if(m.k==='year'||m.k==='num1'||m.k==='num2'||m.k==='min'||m.k==='x')chip='<span class="chip">'+arrow+' '+(c.abs>0?'+':'−')+Math.abs(c.abs).toFixed(m.k==='num2'?2:1)+(m.k==='min'?' min':m.k==='x'?'×':m.k==='year'?' yrs':'')+'</span>';
   else chip='<span class="chip">'+arrow+' '+sgnPc(c.pct)+'</span>';
-  const x={a:c.a.e,b:c.b.e,c,f:v=>fmt(m.k,v),pct:c.pct!=null?pc(c.pct):'',n:nf(Math.abs(c.abs)),pp:(Math.abs(c.abs)*100).toFixed(1)+' points',real:def.real?realTxt(def.id):''};
-  def.tail=def.tail||TAILS[def.id];def.dir=def.dir||!!TAILS[def.id];
-  const T=def.take;let text;
-  if(!c.sig&&!T.flat&&(def.dir||T.up||T.down))text=flatText(def,x)+(def.tail?' '+def.tail:'');  // never claim a trend that is inside the margin of error
+  const x={a:c.a.e,b:c.b.e,c,f:v=>fmt(m.k,v),pct:c.pct!=null?pc(c.pct):'',n:nf(Math.abs(c.abs)),yrs:c.by?Y1-c.by:0};
+  const T=def.take||{};let text;
+  const big=c.pct!=null&&Math.abs(c.pct)>.25;
+  if(us)text=esc(def.label)+': '+x.f(x.b)+', '+(c.sig?(c.up?'above':'below')+' the U.S. figure of '+x.f(x.a)+'. ':'not clearly different from the U.S. figure of '+x.f(x.a)+' (McCall\'s margin of error is wide). ')+(def.ctx||'');
+  else if(!c.sig&&!T.flat)text=esc(def.label)+': '+x.f(x.b)+' now versus '+x.f(x.a)+' in '+YT+'. '+(big?'The estimate appears to have '+(c.up?'risen':'fallen')+', but the margin of error is too wide to confirm a real change.':'The difference is within the margin of error, so it is essentially unchanged.')+(def.tail?' '+def.tail:'');
   else{text=c.sig?(c.up?(T.up||T.any):(T.down||T.any)):(T.flat||T.any);if(typeof text==='function')text=text(x);}
-  if(!text)text=flatText(def,x);
+  if(!text)text=esc(def.label)+' is '+x.f(x.b)+' ('+x.f(x.a)+' in '+YT+').';
   const moe=fmtM(m.k,c.b.m);
-  return '<article class="stat" style="--c:'+col+';--bg:'+bg+'">'+
-    '<div class="stat-top"><span class="ico">'+ico(def.icon)+'</span><h4>'+esc(def.label)+'</h4></div>'+
+  return '<article class="stat" style="--c:'+col+';--bg:'+bg+'"><div class="stat-top"><span class="ico">'+ico(def.icon)+'</span><h4>'+esc(def.label)+'</h4></div>'+
     '<div class="stat-val">'+fmt(m.k,c.b.e)+(moe?'<small data-tip="Margin of error at 90% confidence">'+moe+'</small>':'')+'</div>'+
-    '<div class="cmp"><span>'+Y0+': <b>'+fmt(m.k,c.a.e)+'</b></span>'+chip+'</div>'+
-    '<div class="spark">'+(series.filter(s=>s.y!=null).length>=3?sparkline(series,col):'')+'</div>'+
-    '<p class="take">'+text+'</p></article>';
+    '<div class="cmp"><span'+(c.mode==='snap'?' data-tip="Baseline from the plan\'s Existing Conditions Snapshot (ACS 2010–2014-era), '+SNAP[def.id].p+'"':'')+'>'+c.label+': <b>'+fmt(m.k,c.a.e)+'</b></span>'+chip+'</div>'+
+    '<div class="spark">'+sparkline(pts,col)+'</div><p class="take">'+text+'</p></article>';
 }
-const flatText=(def,x)=>esc(def.label)+' is '+x.f(x.b)+', essentially unchanged from '+x.f(x.a)+' in '+Y0+' (the difference is within the margin of error).';
-const TAILS={mhi:'Local paychecks are still the yardstick for what housing and services residents can afford.',mhv:'Home prices continue to shape who can buy in McCall.',rent:'Rent levels continue to decide whether workers can live where they work.',pci:'Local buying power continues to drive downtown demand.',units:'With the housing stock holding steady, how existing land is used matters most.',seasonalUnits:'Seasonal homes remain a major input for infill, short-term rental and workforce-housing policy.'};
 
-/* ================= STAT DEFINITIONS + TAKEAWAYS ================= */
+/* ===== stat definitions + takeaways (YT = baseline label, x.yrs = years since baseline) ===== */
 const NAVYBG='var(--navy-10)',BLUEBG='var(--blue-10)',CORBG='var(--coral-10)',YELBG='var(--yellow-10)',ORGBG='var(--orange-10)';
-function ratioNow(){const a=val(Y0,'afford'),b=val(Y1,'afford');return a&&b?{a:a.e.toFixed(1),b:b.e.toFixed(1)}:null;}
-function popPct(){const c=chg('pop');return c?c.pct:null;}
-
+const popPct=()=>{const c=chg('pop');return c?c.pct:null;};
 const HERO=[
  {id:'pop',label:'Population',icon:'users',color:C.blue,bg:BLUEBG,take:{
-   up:x=>'Population grew '+x.pct+' from '+Y0+' to '+Y1+': roughly '+x.n+' more residents who need homes, services and room to grow.',
-   down:x=>'Population fell '+x.pct+' from '+Y0+' to '+Y1+': about '+x.n+' fewer residents to share the cost of services and infrastructure.'}},
+   up:x=>'Population grew '+x.pct+' in '+x.yrs+' years (from '+x.f(x.a)+' to '+x.f(x.b)+'): roughly '+x.n+' more residents who need homes, services and room to grow.',
+   down:x=>'Population fell '+x.pct+' in '+x.yrs+' years: about '+x.n+' fewer residents to share the cost of services and infrastructure.'}},
  {id:'households',label:'Households',icon:'home',color:C.navy,bg:NAVYBG,take:{
-   up:x=>x.n+' more year-round households than in '+Y0+' ('+x.pct+' growth): each one needs a home and a way to get around.',
-   down:x=>x.n+' fewer year-round households than in '+Y0+' ('+x.pct+' decline): fewer homes are being lived in full-time.'}},
- {id:'medAge',label:'Median age',icon:'cake',color:C.orange,bg:ORGBG,take:{
-   up:x=>'The median resident is '+x.b.toFixed(1)+', up from '+x.a.toFixed(1)+': an aging community points to accessible routes, smaller homes and nearby services.',
-   down:x=>'The median resident is '+x.b.toFixed(1)+', down from '+x.a.toFixed(1)+': a younger community means demand for starter homes, schools and parks.'}},
- {id:'mhi',label:'Median household income',icon:'dollar',color:C.yellow,bg:YELBG,real:1,take:{any:x=>{
-   const hv=chg('mhv');const cmp=hv&&hv.sig?' Home values moved '+sgnPc(hv.pct)+' over the same period, so '+(hv.pct>x.c.pct?'housing costs are pulling away from local paychecks.':'incomes have kept pace with home prices.'):'';
-   return 'Household income '+(x.c.up?'rose ':'fell ')+x.pct+' in nominal dollars'+x.real+'.'+cmp;}}},
- {id:'mhv',label:'Median home value',icon:'tag',color:C.coral,bg:CORBG,real:1,take:{any:x=>{
-   const r=ratioNow();return 'Median home value '+(x.c.up?'rose ':'fell ')+x.pct+x.real+(r?'. A typical home now costs '+r.b+'× a typical household\'s annual income, versus '+r.a+'× in '+Y0+'.':'.');}}},
- {id:'rent',label:'Median gross rent',icon:'key',color:C.orange,bg:ORGBG,real:1,take:{any:x=>'Median rent '+(x.c.up?'rose ':'fell ')+x.pct+x.real+' to '+x.f(x.b)+' a month. Rental supply and rent levels decide whether workers can live where they work.'}},
- {id:'poverty',label:'Residents below poverty line',icon:'hand',color:C.navy,bg:NAVYBG,take:{
-   any:x=>x.f(x.b)+' of residents live below the federal poverty line ('+x.f(x.a)+' in '+Y0+'): a signal of who is most exposed to housing costs and who most needs close-by services and transit options.'}},
- {id:'seasonalShare',label:'Seasonal & occasional-use homes',icon:'snow',color:C.blue,bg:BLUEBG,take:{
-   up:x=>x.f(x.b)+' of McCall\'s homes are held for seasonal or occasional use, up from '+x.f(x.a)+': built land that does not house year-round neighbors.',
-   down:x=>x.f(x.b)+' of McCall\'s homes are held for seasonal or occasional use, down from '+x.f(x.a)+': more homes are shifting into year-round use.',
-   flat:x=>x.f(x.b)+' of McCall\'s homes are held for seasonal or occasional use (little changed from '+x.f(x.a)+'): built land that does not house year-round neighbors is a defining feature of the local land-use pattern.'}}
-];
-
-const WATER=[
- {id:'units',label:'Housing units',icon:'build',color:C.blue,bg:BLUEBG,take:{any:x=>{const p=popPct();const faster=p!=null&&x.c.pct>p;return 'The housing stock '+(x.c.up?'grew ':'shrank ')+x.pct+' ('+(x.c.up?'+':'−')+x.n+' homes)'+(p!=null?' while population moved '+sgnPc(p)+'. ':'. ')+(x.c.up&&faster?'Homes are being added faster than residents, so it is worth testing how many serve year-round households.':'');}}},
- {id:'seasonalUnits',label:'Seasonal homes (count)',icon:'sun',color:C.orange,bg:ORGBG,take:{any:x=>'About '+x.n+(x.c.up?' more':' fewer')+' homes are seasonal or occasional-use than in '+Y0+', for a total of '+x.f(x.b)+'. That is a major input for infill, short-term rental and workforce-housing policy.'}},
- {id:'yearBuilt',label:'Median year home built',icon:'hammer',color:C.navy,bg:NAVYBG,take:{any:x=>'The typical McCall home was built in '+x.f(x.b)+', about '+(Y1-Math.round(x.b))+' years ago: an aging stock that frames reinvestment, replacement and redevelopment opportunity.'}},
- {id:'singleDet',label:'Single-family detached homes',icon:'home',color:C.coral,bg:CORBG,take:{any:x=>x.f(x.b)+' of homes are detached single-family houses ('+x.f(x.a)+' in '+Y0+'). '+(x.b>=.6?'It is a land-intensive pattern: infill and "missing middle" types are the main way to add homes without a bigger footprint.':'A more varied mix gives infill and redevelopment more building types to work with.')}}
-];
-
-const LINE=[
- {id:'driveAlone',label:'Drive alone to work',icon:'car',color:C.navy,bg:NAVYBG,take:{any:x=>x.f(x.b)+' of workers drive alone ('+x.f(x.a)+' in '+Y0+'). Every point that shifts to walking, biking or sharing a ride eases road and parking demand.'}},
- {id:'walkBike',label:'Walk or bike to work',icon:'bike',color:C.orange,bg:ORGBG,take:{any:x=>x.f(x.b)+' of workers walk or bike to work ('+x.f(x.a)+' in '+Y0+'): a measure of how well pathways, sidewalks and crossings already serve daily trips.'}},
- {id:'wfh',label:'Work from home',icon:'laptop',color:C.blue,bg:BLUEBG,take:{
-   up:x=>'Working from home rose from '+x.f(x.a)+' to '+x.f(x.b)+': fewer peak-hour commutes, but more weekday activity in neighborhoods and a different demand for services, parks and mixed uses.',
-   down:x=>'Working from home fell from '+x.f(x.a)+' to '+x.f(x.b)+': more people are traveling to a workplace again, which puts demand back on roads and parking.'}},
- {id:'commuteMin',label:'Average commute',icon:'clock',color:C.yellow,bg:YELBG,take:{any:x=>'The average commute is '+x.f(x.b)+' ('+x.f(x.a)+' in '+Y0+')'+(x.b<20?': short trips that walking, biking and transit can compete for when routes are safe and connected.':': longer trips raise the stakes for road capacity and transit choices.')}},
- {id:'noVehicle',label:'Households with no vehicle',icon:'nocar',color:C.coral,bg:CORBG,take:{any:x=>{const n=val(Y1,'noVehicleN');return x.f(x.b)+' of households'+(n?' (about '+nf(n.e)+')':'')+' have no vehicle: they depend on sidewalks, pathways and rides, not parking.';}}}
-];
-
-const CONF=[
- {id:'hhSize',label:'Average household size',icon:'family',color:C.coral,bg:CORBG,take:{
-   up:x=>'Households average '+x.f(x.b)+' people, up from '+x.f(x.a)+': larger households call for family-sized homes and nearby parks and schools.',
-   down:x=>'Households average '+x.f(x.b)+' people, down from '+x.f(x.a)+': smaller households mean more homes are needed per resident, and more demand for compact units.'}},
- {id:'ownerShare',label:'Owner-occupied households',icon:'home',color:C.navy,bg:NAVYBG,take:{any:x=>x.f(x.b)+' of households own their home ('+x.f(x.a)+' in '+Y0+'); the rest rent. The balance shapes how much of the housing supply is stable, and how much is open to newcomers.'}},
- {id:'rentBurden',label:'Cost-burdened renters',icon:'key',color:C.orange,bg:ORGBG,take:{any:x=>x.f(x.b)+' of renting households spend 30% or more of income on rent ('+x.f(x.a)+' in '+Y0+'), the standard threshold for housing cost burden and a pressure point for workforce housing.'}},
+   up:x=>x.n+' more year-round households than in '+YT+' ('+x.pct+' growth): each one needs a home and a way to get around.',
+   down:x=>x.n+' fewer year-round households than in '+YT+' ('+x.pct+' decline): fewer homes are being lived in full-time.'}},
+ {id:'medAge',label:'Median age',icon:'cake',color:C.orange,bg:ORGBG,take:{flat:x=>'The median resident is '+x.b.toFixed(1)+' ('+x.a.toFixed(1)+' in '+YT+'), but McCall\'s median-age margin of error is very wide, so the age-group charts below are the better read on aging.',any:x=>'The median resident is '+x.b.toFixed(1)+' ('+x.a.toFixed(1)+' in '+YT+').'}},
  {id:'under18',label:'Residents under 18',icon:'family',color:C.blue,bg:BLUEBG,take:{
-   up:x=>'Children are '+x.f(x.b)+' of residents, up from '+x.f(x.a)+': more demand for schools, parks and safe routes to both.',
-   down:x=>'Children are '+x.f(x.b)+' of residents, down from '+x.f(x.a)+': fewer young families are making McCall home, which matters for schools and long-term vitality.'}},
+   up:x=>'Children are '+x.f(x.b)+' of residents, up from '+x.f(x.a)+' in '+YT+': more demand for schools, parks and safe routes to both.',
+   down:x=>'Children are '+x.f(x.b)+' of residents, down from '+x.f(x.a)+' in '+YT+': fewer young families are making McCall home, which matters for schools and long-term vitality.'}},
  {id:'over65',label:'Residents 65 and over',icon:'hand',color:C.yellow,bg:YELBG,take:{
-   up:x=>'Residents 65+ are '+x.f(x.b)+' of the population, up from '+x.f(x.a)+': plan for accessible housing, nearby services and walkable, well-lit routes.',
-   down:x=>'Residents 65+ are '+x.f(x.b)+' of the population, down from '+x.f(x.a)+': the community skews younger, with working-age and family needs taking the lead.'}},
- {id:'bachelors',label:'Adults with a bachelor\'s degree+',icon:'cap',color:C.navy,bg:NAVYBG,take:{any:x=>x.f(x.b)+' of adults 25+ hold at least a bachelor\'s degree ('+x.f(x.a)+' in '+Y0+'): a highly educated resident base that supports professional and remote work.'}}
+   up:x=>'Residents 65+ are '+x.f(x.b)+' of the population, up from '+x.f(x.a)+' in '+YT+' (about '+nf(val(Y1,'over65').e*val(Y1,'pop').e-val(Y0,'over65').e*val(Y0,'pop').e)+' more people): plan for accessible housing, nearby services and walkable, well-lit routes.',
+   down:x=>'Residents 65+ are '+x.f(x.b)+' of the population, down from '+x.f(x.a)+' in '+YT+': working-age and family needs lead.'}},
+ {id:'over65Alone',label:'Households: 65+ living alone',icon:'home',color:C.coral,bg:CORBG,take:{
+   up:x=>x.f(x.b)+' of households are someone 65+ living alone, up from '+x.f(x.a)+' in '+YT+': small, accessible homes near services matter more.',
+   down:x=>x.f(x.b)+' of households are someone 65+ living alone, down from '+x.f(x.a)+' in '+YT+'.'}},
+ {id:'hispanic',label:'Hispanic or Latino residents',icon:'users',color:C.coral,bg:CORBG,ctx:'Plan outreach and services should still be accessible to every community, including Spanish speakers.'},
+ {id:'poc',label:'People of color (incl. Hispanic)',icon:'hand',color:C.orange,bg:ORGBG,ctx:'McCall is far less diverse than the nation, so engagement should work to reach newer and less-represented residents.'}
 ];
-
+const WATER=[
+ {id:'units',label:'Housing units',icon:'build',color:C.blue,bg:BLUEBG,take:{any:x=>{const p=popPct();return 'The housing stock '+(x.c.up?'grew ':'shrank ')+x.pct+' ('+(x.c.up?'+':'−')+x.n+' homes) in '+x.yrs+' years'+(p!=null?' while population moved '+sgnPc(p)+'.':'.')+' Most of McCall\'s homes are not someone\'s full-time residence (see below).';}}},
+ {id:'seasonalShare',label:'Seasonal & occasional-use homes',icon:'snow',color:C.yellow,bg:YELBG,take:{
+   up:x=>x.f(x.b)+' of McCall\'s homes are held for seasonal or occasional use, up from '+x.f(x.a)+' in '+YT+': built land that does not house year-round neighbors.',
+   down:x=>x.f(x.b)+' of McCall\'s homes are held for seasonal or occasional use, down from '+x.f(x.a)+' in '+YT+'. Even so, part-time homes remain the clear majority and a defining feature of the local land-use pattern.'}},
+ {id:'seasonalUnits',label:'Seasonal homes (count)',icon:'sun',color:C.orange,bg:ORGBG,take:{any:x=>'About '+x.n+(x.c.up?' more':' fewer')+' homes are seasonal or occasional-use than in '+YT+', for a total of '+x.f(x.b)+'. That is a major input for infill, short-term rental and workforce-housing policy.'}},
+ {id:'yearBuilt',label:'Median year home built',icon:'hammer',color:C.navy,bg:NAVYBG,ctx:'Much of McCall\'s housing stock dates from the resort-growth era, which frames reinvestment, replacement and redevelopment opportunity.'},
+ {id:'builtRecent',label:'Homes built since 2010',icon:'grid',color:C.coral,bg:CORBG,ctx:'This shows how quickly the housing stock has been added in recent years, and how much of the land supply has already been used.'}
+];
+const LINE=[
+ {id:'commuteMin',label:'Average commute',icon:'clock',color:C.yellow,bg:YELBG,tail:'Either way, trips are short, so walking, biking and transit can compete when routes are safe and connected.',take:{any:x=>'The average commute is '+x.f(x.b)+' ('+x.f(x.a)+' in '+YT+'): short trips that walking, biking and transit can compete for when routes are safe and connected.'}},
+ {id:'wfh',label:'Work from home',icon:'laptop',color:C.blue,bg:BLUEBG,ctx:'A large home-based workforce changes weekday demand on neighborhoods, services and parks, not just on peak-hour roads.'},
+ {id:'shortCommute',label:'Commute under 10 minutes',icon:'route',color:C.orange,bg:ORGBG,ctx:'Very short commutes make walking and biking realistic for many daily trips if routes are safe and connected.'},
+ {id:'sameCounty',label:'Work in the county they live in',icon:'car',color:C.navy,bg:NAVYBG,ctx:'Most residents work close to home, so local streets, not regional highways, carry most commute trips.'},
+ {id:'noVehicle',label:'Households with no vehicle',icon:'nocar',color:C.coral,bg:CORBG,tail:'These households depend on sidewalks, pathways and rides, not parking.',take:{
+   up:x=>x.f(x.b)+' of households have no vehicle, up from '+x.f(x.a)+' in '+YT+': they depend on sidewalks, pathways and rides, not parking.',
+   down:x=>x.f(x.b)+' of households have no vehicle, down from '+x.f(x.a)+' in '+YT+'.'}}
+];
+const CONF=[
+ {id:'mhv',label:'Median home value (2025 $)',icon:'tag',color:C.coral,bg:CORBG,take:{any:x=>{const r=ratioNow();return 'Median home value '+(x.c.up?'rose ':'fell ')+x.pct+' after inflation, from '+x.f(x.a)+' to '+x.f(x.b)+(r?'. A typical home now costs '+r.b+'× a typical household\'s annual income, versus '+r.a+'× in '+YT+'.':'.');}}},
+ {id:'rent',label:'Median gross rent (2025 $)',icon:'key',color:C.orange,bg:ORGBG,tail:'Rents have not outrun inflation, but the rental stock is small, so availability matters more than price.',take:{
+   up:x=>'Median rent rose '+x.pct+' after inflation to '+x.f(x.b)+' a month. Rental supply and rent levels decide whether workers can live where they work.',
+   down:x=>'Median rent fell '+x.pct+' after inflation to '+x.f(x.b)+' a month, though the rental stock is small and availability remains the pressure point.'}},
+ {id:'mortCost',label:'Median monthly mortgage (2025 $)',icon:'dollar',color:C.navy,bg:NAVYBG,take:{any:x=>'Typical monthly mortgage costs '+(x.c.up?'rose ':'fell ')+x.pct+' after inflation to '+x.f(x.b)+': buying a home takes a larger bite of a local paycheck.'}},
+ {id:'ownerShare',label:'Owner-occupied households',icon:'home',color:C.blue,bg:BLUEBG,take:{
+   up:x=>x.f(x.b)+' of households own their home, up from '+x.f(x.a)+' in '+YT+'; the rest rent. A shrinking rental share can make it harder for workers and newcomers to find a place.',
+   down:x=>x.f(x.b)+' of households own their home, down from '+x.f(x.a)+' in '+YT+'; more households are renting.'}},
+ {id:'rentBurden',label:'Cost-burdened renters',icon:'key',color:C.orange,bg:ORGBG,tail:'That is well below the U.S. share, but only about 490 households rent.',take:{any:x=>x.f(x.b)+' of renting households spend 30% or more of income on rent ('+x.f(x.a)+' in '+YT+'), the standard threshold for housing cost burden.'}},
+ {id:'mortBurden',label:'Cost-burdened owners with a mortgage',icon:'tag',color:C.coral,bg:CORBG,take:{
+   up:x=>x.f(x.b)+' of homeowners with a mortgage spend 30% or more of income on housing, up from '+x.f(x.a)+' in '+YT+': cost pressure now reaches owners, not just renters.',
+   down:x=>x.f(x.b)+' of homeowners with a mortgage spend 30% or more of income on housing, down from '+x.f(x.a)+' in '+YT+'.'}},
+ {id:'poverty',label:'Residents below poverty line',icon:'hand',color:C.navy,bg:NAVYBG,tail:'It is still a signal of who is most exposed to housing costs and who most needs nearby services.',take:{any:x=>x.f(x.b)+' of residents live below the federal poverty line ('+x.f(x.a)+' in '+YT+'): a signal of who is most exposed to housing costs and who most needs nearby services and transit options.'}},
+ {id:'familyPoverty',label:'Families below poverty line',icon:'family',color:C.blue,bg:BLUEBG,tail:'Housing costs and seasonal wages fall hardest on these households.',take:{any:x=>x.f(x.b)+' of families live below the poverty line ('+x.f(x.a)+' in '+YT+'): a core input to workforce-housing and services strategy.'}},
+ {id:'bachelors',label:'Adults with a bachelor\'s degree+',icon:'cap',color:C.yellow,bg:YELBG,tail:'McCall is still more educated than the nation, which supports professional and remote work.',take:{any:x=>x.f(x.b)+' of adults 25+ hold at least a bachelor\'s degree ('+x.f(x.a)+' in '+YT+'): a highly educated resident base that supports professional and remote work.'}}
+];
 const ECON=[
- {id:'employed',label:'Employed residents',icon:'brief',color:C.yellow,bg:YELBG,take:{any:x=>x.f(x.b)+' residents are employed ('+x.f(x.a)+' in '+Y0+'). That is the local workforce that commercial space, downtown and the airport have to serve.'}},
- {id:'unemployment',label:'Unemployment rate',icon:'clock',color:C.navy,bg:NAVYBG,take:{any:x=>'The unemployment rate averages '+x.f(x.b)+' ('+x.f(x.a)+' in '+Y0+'). ACS averages five years, so seasonal swings are hidden here, a reminder of why year-round work matters.'}},
- {id:'lfp',label:'Labor force participation',icon:'users',color:C.blue,bg:BLUEBG,take:{any:x=>x.f(x.b)+' of residents 16+ are working or looking for work ('+x.f(x.a)+' in '+Y0+'): a measure of how much of the adult population is tied to local job and commercial-space demand.'}},
- {id:'pci',label:'Per capita income',icon:'dollar',color:C.orange,bg:ORGBG,real:1,take:{any:x=>'Income per person '+(x.c.up?'rose ':'fell ')+x.pct+' in nominal dollars'+x.real+' to '+x.f(x.b)+', a gauge of local buying power for downtown businesses.'}},
- {id:'tourism',label:'Work in recreation, lodging & food',icon:'sun',color:C.coral,bg:CORBG,take:{any:x=>x.f(x.b)+' of employed residents work in arts, recreation, lodging and food service ('+x.f(x.a)+' in '+Y0+'): the visitor economy behind McCall\'s seasonality and its demand for downtown commercial space.'}},
- {id:'healthEdu',label:'Work in health, education & social care',icon:'cap',color:C.navy,bg:NAVYBG,take:{any:x=>x.f(x.b)+' of employed residents work in education, health and social care ('+x.f(x.a)+' in '+Y0+'): year-round anchor employers that stabilize the economy between seasons.'}}
+ {id:'mhi',label:'Median household income (2025 $)',icon:'dollar',color:C.yellow,bg:YELBG,take:{any:x=>{const hv=chg('mhv');return 'Household income '+(x.c.up?'rose ':'fell ')+x.pct+' after inflation (from '+x.f(x.a)+' in '+YT+')'+(hv&&hv.sig?', while home values '+(hv.up?'rose ':'fell ')+sgnPc(hv.pct).slice(1)+': '+(hv.pct>x.c.pct?'housing costs are pulling away from local paychecks.':'incomes have kept pace.'):'.');}}},
+ {id:'pci',label:'Per capita income (2024 $)',icon:'dollar',color:C.orange,bg:ORGBG,ctx:'Income per person is a gauge of local buying power for downtown businesses.'},
+ {id:'laborEarn',label:'Households with earnings from work',icon:'brief',color:C.navy,bg:NAVYBG,ctx:'Fewer households depend on local paychecks, so retirement and other income carry more of the local economy.'},
+ {id:'socSec',label:'Households receiving Social Security',icon:'hand',color:C.coral,bg:CORBG,ctx:'Retirees are a major part of the local economy and housing market.'},
+ {id:'didNotWork',label:'Working-age residents who did not work',icon:'clock',color:C.blue,bg:BLUEBG,tail:'That mix of retirees, students and part-year workers shapes year-round job and service demand.',take:{any:x=>x.f(x.b)+' of residents 16–64 did not work in the past year ('+x.f(x.a)+' in '+YT+'): a mix of retirees, students and part-year workers that shapes year-round job and service demand.'}},
+ {id:'tourism',label:'Work in arts, recreation, lodging & food',icon:'sun',color:C.coral,bg:CORBG,ctx:'Visitor-serving jobs still drive seasonal demand for downtown commercial space.'},
+ {id:'eduHealth',label:'Work in education, health & social care',icon:'cap',color:C.navy,bg:NAVYBG,ctx:'Schools and health care are year-round anchor employers that stabilize the economy between seasons.'},
+ {id:'pubAdmin',label:'Work in public administration',icon:'build',color:C.yellow,bg:YELBG,ctx:'Government jobs are year-round anchors for the local economy.'}
 ];
 
-/* ================= RENDER ================= */
+/* ===== render ===== */
 const $=id=>document.getElementById(id);
-const grid=(defs)=>defs.map(card).join('');
+const grid=defs=>defs.map(card).join('');
 const bridge=(txt,title)=>'<div class="bridge">'+ico('wave')+'<div><b>'+title+'</b><br>'+txt+'</div></div>';
 const safe=(fn,target,label)=>{try{fn();}catch(e){console.error(label,e);const el=$(target);if(el)el.innerHTML='<p class="na">This chart could not be drawn ('+esc(e.message)+').</p>';}};
-
-function series(id,mult){return YEARS.map(y=>{const v=val(y,id);return v?{x:y,y:v.e*(mult||1),tip:fmt(MET[id].k,v.e)}:null;}).filter(Boolean);}
+function series(id,mult,noSnap){
+  const out=[Y0,Y1].map(y=>{const v=val(y,id);return v?{x:y,y:v.e*(mult||1),tip:fmt(MET[id].k,v.e)}:null;}).filter(Boolean);
+  if(!noSnap&&SNAP[id])out.push({x:SNAP_YEAR,y:SNAP[id].e*(mult||1),tip:fmt(MET[id].k,SNAP[id].e),snap:true});
+  return out.sort((a,b)=>a.x-b.x);
+}
+const us=id=>{const u=usVal(id);return u?u.e:null;};
+const v24=id=>{const v=val(Y1,id);return v?v.e:null;};
+const rowsVs=(labels,ids)=>labels.map((l,i)=>({label:l,a:us(ids[i]),b:v24(ids[i])}));
+const arrRows=(id,labels)=>{const b=val(Y1,id);if(!b)throw new Error('data missing');const a=(()=>{try{return MET[id].f({g:c=>{const v=RAW[2024][c];return v&&v.us!=null?{e:v.us,m:0}:null;}});}catch(e){return null;}})();return labels.map((l,i)=>({label:l,a:a&&a[i]?a[i].e:null,b:b[i]?b[i].e:null}));};
 
 function render(){
-  $('vintageLabel').textContent='Comparing ACS '+win(Y0)+' to ACS '+win(Y1)+' (5-year estimates)';
+  $('vintageLabel').textContent='Latest: ACS 2020–2024 (5-year). Baselines: 2014 plan snapshot, then ACS 2006–2010.';
   $('tiles').innerHTML=grid(HERO);
-  $('tilesSrc').innerHTML=src(['B01003','B25003','B01002','B19013','B25077','B25064','B17001','B25002','B25004'],'Inflation adjustments use BLS CPI-U annual averages (<a href="https://www.bls.gov/cpi/" target="_blank" rel="noopener">bls.gov/cpi</a>).');
+  $('tilesSrc').innerHTML=src([['D',1,'B01003'],['P',7,'B11001'],['D',2,'B01002'],['D',3,'B01001'],['P',11,'B11007'],['D',5,'B03003']])+snapCite(['pop']);
+
+  /* ---- population trends ---- */
+  safe(()=>{
+    const ser=[{name:'Population',color:C.blue,pts:series('pop')},{name:'Households',color:C.navy,pts:series('households')}];
+    $('popLine').innerHTML='<div class="chartwrap">'+lineChart({series:ser,fmt:v=>nf(v),yMin:0,R:64,L:64,h:280,endLabel:p=>nf(p.y),aria:'Population and households over time'})+'</div>';
+    $('popLegend').innerHTML=ser.map(s=>'<span><i style="background:'+s.color+'"></i>'+s.name+'</span>').join('')+'<span style="color:var(--navy-60)">* 2014 = plan snapshot</span>';
+    const c=chg('pop'),c0=chg('pop','acs');
+    if(c){const yrs=Y1-SNAP_YEAR,cagr=Math.pow(c.b.e/c.a.e,1/yrs)-1;
+      $('popWhy').innerHTML='McCall\'s population '+(c.sig?(c.up?'grew ':'fell ')+'<b>'+pc(c.pct,0)+'</b>':'is <b>essentially unchanged</b> (within the margin of error)')+' from '+nf(c.a.e)+' (2014*) to '+nf(c.b.e)+' (ACS 2020–2024), about '+(cagr>=0?'+':'−')+(Math.abs(cagr)*100).toFixed(1)+'% a year'+(c0?'; against ACS 2006–2010 the change is '+sgnPc(c0.pct)+'.':'.')+' Growth like this tells the plan how many more homes, jobs and trips to plan for over the next 20 years.';}
+    $('popSrc').innerHTML=src([['D',1,'B01003'],['P',7,'B11001']])+snapCite(['pop']);
+  },'popLine','popLine');
+  safe(()=>{
+    const ser=[{name:'Residents 65 and over',color:C.orange,pts:series('over65',100)},{name:'Residents under 18',color:C.blue,pts:series('under18',100)}];
+    $('ageLine').innerHTML='<div class="chartwrap">'+lineChart({series:ser,fmt:v=>v.toFixed(0)+'%',yMin:0,R:56,h:260,endLabel:p=>p.y.toFixed(0)+'%',aria:'Share of residents under 18 and 65 and over'})+'</div>';
+    $('ageLineLegend').innerHTML=ser.map(s=>'<span><i style="background:'+s.color+'"></i>'+s.name+'</span>').join('');
+    const o=chg('over65'),y=chg('under18');
+    $('ageLineWhy').innerHTML=(o&&y?'In '+Y0+', children outnumbered seniors by more than 2 to 1. Today seniors are <b>'+pc(o.b.e,0)+'</b> of residents and children <b>'+pc(y.b.e,0)+'</b>. Housing, services and transit all look different for a community this age.':'');
+    $('ageLineSrc').innerHTML=src([['P',1,'B01001'],['D',3,'B01001']]);
+  },'ageLine','ageLine');
+  safe(()=>{
+    const a=val(Y0,'ageAll'),b=val(Y1,'ageAll');if(!a||!b)throw new Error('age data missing');
+    $('ageCols').innerHTML='<div class="chartwrap">'+columns(AGE5.map(g=>g[0]),a.map(v=>v&&v.e),b.map(v=>v&&v.e),C.blue,'2010 (ACS 2006–2010)','2024 (ACS 2020–2024)')+'</div>';
+    $('ageLegend').innerHTML=barLegend('2010 (ACS 2006–2010)','2024 (ACS 2020–2024)',C.blue);
+    const g=val(Y1,'ageAll'),w=g[3];
+    $('ageWhy').innerHTML='The biggest shift is at the top: <b>65 and over</b> grew from '+pc(a[4].e,0)+' to '+pc(b[4].e,0)+' of residents, while the 18–34 and 45–64 groups shrank. Small-city age estimates carry wide margins of error, so read the direction rather than exact values.';
+    $('ageSrc').innerHTML=src([['D',3,'B01001']]);
+    const t=val(Y1,'pop').e,rows=AGE5.map(([,c],i)=>{const ids=['U18','1834','3544','4564','65'][i];const m=RAW[2024]['sexM'+ids],f=RAW[2024]['sexF'+ids];return[m?m.e/t:null,f?f.e/t:null];});
+    $('pyramid').innerHTML=pyramid(rows);
+    const men65=RAW[2024].sexM65.e,wom65=RAW[2024].sexF65.e;
+    $('pyrWhy').innerHTML='Men outnumber women overall ('+pc(RAW[2024].male.e/t,0)+' vs '+pc(RAW[2024].female.e/t,0)+'), and the largest single group is men 65 and over (about <b>'+nf(men65)+'</b> people). Age groups carry wide margins of error in a city this small.';
+    $('pyrSrc').innerHTML=src([['D',3,'B01001']]);
+  },'ageCols','ageCols');
+  safe(()=>{
+    const rows=arrRows('raceAll',['White, non-Hispanic','Hispanic or Latino (any race)','Two or more races, non-Hispanic','All other groups']);
+    $('raceBars').innerHTML=hbars(rows,{color:C.coral,al:'United States',bl:'McCall'});
+    $('raceLegend').innerHTML=barLegend('United States','McCall',C.coral);
+    $('raceSrc').innerHTML=src([['D',4,'B02001'],['D',5,'B03003']]);
+  },'raceBars','race');
+  safe(()=>{
+    const ids=['over65','hispanic','bachelors','poverty','seasonalShare','over65Alone','noVehicle'],labels=['Residents 65 and over','Hispanic or Latino residents','Adults with bachelor\'s degree+','Residents below poverty line','Homes that are seasonal','Households: 65+ living alone','Households with no vehicle'];
+    $('vsBars').innerHTML=hbars(rowsVs(labels,ids),{color:C.navy,al:'United States',bl:'McCall'});
+    $('vsLegend').innerHTML=barLegend('United States','McCall',C.navy);
+    $('vsWhy').innerHTML='McCall is much older, whiter and more highly educated than the nation, has a higher poverty rate, and has far more part-time homes. These are the differences the plan has to design around.';
+    $('vsSrc').innerHTML=src([['P',1,'B01001'],['D',5,'B03003'],['D',15,'B15003'],['D',12,'B17001'],['D',17,'B25004'],['P',11,'B11007']]);
+  },'vsBars','vs');
+  safe(()=>{
+    const defs=[['pop','Population',C.blue],['households','Households',C.navy],['mhi','Median household income',C.yellow],['mhv','Median home value',C.coral],['rent','Median rent',C.orange],['units','Housing units',C.blue]];
+    const rows=defs.map(([id,name,color])=>{const c=chg(id);if(!c||c.pct==null)return null;return{label:name,pct:c.pct,sig:c.sig,color,base:'since '+c.label};}).filter(Boolean).sort((a,b)=>b.pct-a.pct);
+    $('chgBars').innerHTML='<div class="chartwrap">'+changeBars(rows)+'</div>';
+    $('chgSrc').innerHTML=src([['D',1,'B01003'],['P',7,'B19013'],['P',10,'B25077'],['P',9,'B25064'],['P',9,'B25091']],'Dollar values are already inflation-adjusted to 2025 dollars in the source workbooks. 2014* = plan snapshot.')+snapCite(['pop','units']);
+  },'chgBars','chg');
 
   // story
   safe(()=>{
-    const p=chg('pop'),h=chg('households'),u=chg('units'),inc=chg('mhi'),hv=chg('mhv'),rt=chg('rent'),s=chg('seasonalShare'),w=chg('wfh');
+    const p=chg('pop'),u=chg('units'),h=chg('households'),o=chg('over65'),y=chg('under18'),hv=chg('mhv'),inc=chg('mhi'),s=chg('seasonalShare');
     const items=[];
-    const nm=(c,up,down,flat)=>!c.sig?flat:(c.up?up:down);
-    if(p&&h&&u)items.push({icon:'trend',c:C.blue,bg:BLUEBG,t:'1. '+nm(p,'McCall grew','McCall shrank','McCall held steady'),v:p.sig?sgnPc(p.pct):'≈ flat',
-      s:'Population '+sgnPc(p.pct)+(p.sig?'':' (within margin of error)')+', households '+sgnPc(h.pct)+', housing units '+sgnPc(u.pct)+' between '+Y0+' and '+Y1+'. '+(p.sig&&p.up?'Growth is asking more of the same land.':'Land-use decisions are about the land already built on.')});
-    if(inc&&hv){const ahead=hv.pct>inc.pct;items.push({icon:'tag',c:C.coral,bg:CORBG,t:'2. '+(ahead?'Costs ran ahead':'Incomes kept pace'),v:sgnPc(hv.pct),
-      s:'Median home value '+sgnPc(hv.pct)+' versus household income '+sgnPc(inc.pct)+(rt?' and rent '+sgnPc(rt.pct):'')+' (nominal). '+(ahead?'Housing is the central pressure on locals.':'Housing costs have not outrun paychecks over this period.')});}
-    if(s)items.push({icon:'snow',c:C.yellow,bg:YELBG,t:'3. Many homes sit part-time',v:pc(s.b.e),
-      s:pc(s.b.e)+' of homes are seasonal or occasional-use ('+pc(s.a.e)+' in '+Y0+'), so the built footprint is bigger than the year-round community it houses.'});
-    if(w)items.push({icon:'laptop',c:C.orange,bg:ORGBG,t:'4. '+nm(w,'Work is moving home','Work is moving back out','Home-based work is steady'),v:pc(w.b.e),
-      s:pc(w.b.e)+' of workers work from home ('+pc(w.a.e)+' in '+Y0+')'+(w.sig&&w.up?', changing how streets, downtown and neighborhoods are used through the week.':'.')});
+    if(p)items.push({icon:'trend',c:C.blue,bg:BLUEBG,t:'1. '+(p.sig?(p.up?'McCall grew':'McCall shrank'):'McCall held steady'),v:p.sig?sgnPc(p.pct):'≈ flat',s:'Population '+sgnPc(p.pct)+' since 2014*'+(h?', households '+sgnPc(h.pct)+' since 2010':'')+(u?' and housing units '+sgnPc(u.pct)+' since 2014*':'')+'. '+(p.sig&&p.up?'Growth is asking more of the same land.':'Land-use decisions are about the land already built on.')});
+    if(o&&y)items.push({icon:'hand',c:C.orange,bg:ORGBG,t:'2. '+(o.sig&&o.up?'McCall is getting older':'McCall\'s age mix is steady'),v:pc(o.b.e,0)+' 65+',s:'Residents 65 and over are '+pc(o.b.e,0)+' of the population ('+pc(o.a.e,0)+' in 2010); children are '+pc(y.b.e,0)+' ('+pc(y.a.e,0)+' in 2010).'});
+    if(hv&&inc){const ahead=hv.pct>inc.pct;items.push({icon:'tag',c:C.coral,bg:CORBG,t:'3. '+(ahead?'Costs ran ahead':'Incomes kept pace'),v:sgnPc(hv.pct),s:'After inflation, median home value '+sgnPc(hv.pct)+' versus household income '+sgnPc(inc.pct)+' since 2010. '+(ahead?'Housing is the central pressure on locals.':'Housing costs have not outrun paychecks.')});}
+    if(s)items.push({icon:'snow',c:C.yellow,bg:YELBG,t:'4. Many homes sit part-time',v:pc(s.b.e,0),s:pc(s.b.e,0)+' of homes are seasonal or occasional-use ('+pc(s.a.e,0)+' in 2014*), so the built footprint is bigger than the year-round community it houses.'});
     $('story').innerHTML=items.map(i=>'<article class="stat" style="--c:'+i.c+';--bg:'+i.bg+'"><div class="stat-top"><span class="ico">'+ico(i.icon)+'</span><h4>'+i.t+'</h4></div><div class="stat-val">'+i.v+'</div><p class="take" style="margin-top:6px">'+i.s+'</p></article>').join('');
   },'story','story');
 
-  // index chart
-  safe(()=>{
-    const defs=[['pop','Population',C.blue],['units','Housing units',C.navy],['mhi','Median household income',C.yellow],['mhv','Median home value',C.coral],['rent','Median gross rent',C.orange]];
-    const ser=defs.map(([id,name,color])=>{const base=val(Y0,id);if(!base)return null;return{name,color,pts:series(id).map(p=>({x:p.x,y:p.y/base.e*100,tip:p.tip+' (index '+(p.y/base.e*100).toFixed(0)+')'}))};}).filter(Boolean);
-    $('indexChart').innerHTML='<div class="chartwrap">'+lineChart({series:ser,fmt:v=>String(Math.round(v)),baseline:100,R:56,h:300,endLabel:(p)=>(p.y>=100?'+':'−')+Math.abs(p.y-100).toFixed(0)+'%',aria:'Index of population, housing, income, home value and rent, 2017 = 100'})+'</div>';
-    $('indexLegend').innerHTML=ser.map(s=>'<span><i style="background:'+s.color+'"></i>'+s.name+'</span>').join('');
-    $('indexSrc').innerHTML=src(['B01003','B25002','B19013','B25077','B25064']);
-  },'indexChart','index');
-
   /* ---- Reading the Water ---- */
   $('water-stats').innerHTML=grid(WATER);
-  $('water-src').innerHTML=src(['B25002','B25004','B25035','B25024']);
+  $('water-src').innerHTML=src([['D',17,'B25001'],['D',17,'B25004'],['D',17,'B25035']])+snapCite(['units','seasonalShare','seasonalUnits']);
   safe(()=>{
-    const a=val(Y0,'occAll'),b=val(Y1,'occAll');if(!a||!b)throw new Error('occupancy data missing');
-    const mk=(v,yr)=>'<div class="donut">'+donut([{name:'Occupied year-round',v:v[0].e,color:C.blue},{name:'Seasonal / occasional use',v:v[1].e,color:C.yellow},{name:'Other vacant',v:v[2].e,color:C.navy}],[pc(v[1].e,0),'seasonal use'])+'<div class="yr">'+yr+'</div></div>';
-    $('occDonuts').innerHTML=mk(a,Y0)+mk(b,Y1);
+    const SN=DOC_SNAP;
+    $('water-local').innerHTML=[
+      docCard({icon:'grid',color:C.blue,bg:BLUEBG,label:'Undeveloped acres',val:'6,643',small:'City + Area of Impact',take:'Only 1,420 acres sit where roads, water and sewer already reach; building there first stretches the existing system the least.',cite:'Source: '+SN+', p. 5.'}),
+      docCard({icon:'build',color:C.navy,bg:NAVYBG,label:'Vacant residential land',val:'~3,300',small:'acres',take:'Land already designated for homes could hold about 17,000 dwelling units in the Area of Impact (2006 estimate), far more than McCall is likely to need: the question is where and how, not whether.',cite:'Source: '+SN+', p. 5 (citing CH2M-Hill, 2006).'}),
+      docCard({icon:'tree',color:C.coral,bg:CORBG,label:'Parkland in the Area of Impact',val:'14',small:'acres vs. 49 needed',take:'At the plan\'s 14-acres-per-1,000-residents standard, the Area of Impact is short by about 35 acres, while the City itself has 10 parks on 63 acres.',cite:'Source: '+SN+', p. 22.'})
+    ].join('');
+    const lu=[{name:'Single-family',v:.74,color:C.blue},{name:'Commercial',v:.14,color:C.yellow},{name:'Civic',v:.10,color:C.orange},{name:'Multi-family',v:.02,color:C.coral}];
+    $('landUse').innerHTML='<div class="donuts"><div class="donut">'+donut(lu,['74%','single-family'])+'</div></div><div class="legend" style="margin-top:8px">'+legendHtml(lu).replace(/\.0%/g,'%')+'</div>';
+    $('landWhy').innerHTML='Three of every four developed acres hold a single-family home and only <b>2%</b> are multi-family. Land use is the biggest lever on what kinds of homes can be built.';
+    $('landSrc').innerHTML=docSrc(SN,'p. 5 (Fig. 2)','Excludes open space; City of McCall and its Area of Impact.');
+    $('undev').innerHTML=simpleBars([{label:'Infrastructure in place',v:1420},{label:'Partial infrastructure',v:719},{label:'Near infrastructure',v:224},{label:'Other undeveloped',v:3604},{label:'Agricultural',v:676}],C.blue,'ac');
+    $('undevWhy').innerHTML='About <b>'+Math.round((1420+719+224)/6643*100)+'%</b> of undeveloped acres are already at or near infrastructure. The rest would need new service extensions, which is where growth-management choices matter most.';
+    $('undevSrc').innerHTML=docSrc(SN,'p. 5','Acres by infrastructure readiness as published in the plan snapshot (2017 draft); not updated in this dashboard.');
+  },'water-local','waterLocal');
+  safe(()=>{
+    const b=val(Y1,'occAll');if(!b)throw new Error('occupancy data missing');
+    const a=MET.occAll.f({g:c=>{const v=RAW[2024][c];return v&&v.us!=null?{e:v.us,m:0}:null;}});
+    const mk=(v,yr,sub)=>'<div class="donut">'+donut([{name:'Occupied year-round',v:v[0].e,color:C.blue},{name:'Seasonal / occasional use',v:v[1].e,color:C.yellow},{name:'Other vacant',v:v[2].e,color:C.navy}],[pc(v[1].e,0),sub])+'<div class="yr">'+yr+'</div></div>';
+    $('occDonuts').innerHTML=mk(b,'McCall','seasonal use')+(a?mk(a,'United States','seasonal use'):'');
     $('occLegend').innerHTML='<span><i style="background:'+C.blue+'"></i>Occupied year-round</span><span><i style="background:'+C.yellow+'"></i>Seasonal / occasional use</span><span><i style="background:'+C.navy+'"></i>Other vacant</span>';
-    $('occWhy').innerHTML='Only <b>'+pc(b[0].e,0)+'</b> of McCall\'s homes are someone\'s usual, full-time residence'+(a[0].e?' (versus '+pc(a[0].e,0)+' in '+Y0+')':'')+'. That gap between homes built and neighbors housed is central to any "make every acre count" strategy.';
-    $('occSrc').innerHTML=src(['B25002','B25004']);
+    $('occWhy').innerHTML='Only <b>'+pc(b[0].e,0)+'</b> of McCall\'s homes are someone\'s usual, full-time residence'+(a?', versus '+pc(a[0].e,0)+' nationally':'')+'. That gap between homes built and neighbors housed is central to any "make every acre count" strategy.';
+    $('occSrc').innerHTML=src([['D',17,'B25002'],['D',17,'B25004']]);
   },'occDonuts','occ');
   safe(()=>{
-    const a=val(Y0,'mixAll'),b=val(Y1,'mixAll');if(!a||!b)throw new Error('structure type data missing');
-    $('mixBars').innerHTML=hbars(MIX.map((m,i)=>({label:m[0],a:a[i]&&a[i].e,b:b[i]&&b[i].e})));
-    $('mixLegend').innerHTML=barLegend();
-    const sd=chg('singleDet');
-    $('mixWhy').innerHTML=sd?('Detached single-family homes are <b>'+pc(sd.b.e,0)+'</b> of the housing stock. The more homes depend on one building type, the fewer options for infill, redevelopment and homes sized for different budgets.'):'';
-    $('mixSrc').innerHTML=src(['B25024']);
-  },'mixBars','mix');
+    const rows=arrRows('builtAll',['2010 or later','2000–2009','1990–1999','1980–1989','1970–1979','1940–1969','Before 1940']);
+    $('builtBars').innerHTML=hbars(rows,{color:C.blue,al:'United States',bl:'McCall'});
+    $('builtLegend').innerHTML=barLegend('United States','McCall',C.blue);
+    const my=val(Y1,'yearBuilt');
+    $('builtWhy').innerHTML='McCall\'s typical home was built in <b>'+(my?fmt('year',my.e):'n/a')+'</b> (the national median is '+nf(RAW[2024].medBuilt.us)+'). Far fewer McCall homes predate 1970, so the stock is newer but still ages into reinvestment needs over the plan horizon.';
+    $('builtSrc').innerHTML=src([['D',17,'B25034']]);
+  },'builtBars','built');
   safe(()=>{
-    const ser=[{name:'Seasonal / occasional-use homes',color:C.yellow,pts:series('seasonalShare',100)},{name:'All vacant homes (incl. seasonal)',color:C.navy,pts:series('vacantShare',100)}];
-    $('vacLine').innerHTML='<div class="chartwrap">'+lineChart({series:ser,fmt:v=>v.toFixed(0)+'%',yMin:0,h:250,aria:'Seasonal and vacant share of housing by ACS release'})+'</div>';
-    $('vacLegend').innerHTML=ser.map(s=>'<span><i style="background:'+s.color+'"></i>'+s.name+'</span>').join('');
-    $('vacSrc').innerHTML=src(['B25002','B25004']);
+    const ser=[{name:'All housing units',color:C.navy,pts:series('units')},{name:'Seasonal homes',color:C.yellow,pts:series('seasonalUnits')},{name:'Occupied homes (households)',color:C.blue,pts:series('households')}];
+    $('vacLine').innerHTML='<div class="chartwrap">'+lineChart({series:ser,fmt:v=>nf(v),yMin:0,L:64,R:56,h:260,endLabel:p=>nf(p.y),aria:'Housing units, seasonal homes and occupied homes over time'})+'</div>';
+    $('vacLegend').innerHTML=ser.map(s=>'<span><i style="background:'+s.color+'"></i>'+s.name+'</span>').join('')+'<span style="color:var(--navy-60)">* 2014 = plan snapshot</span>';
+    const u=chg('units'),se=chg('seasonalUnits'),h=chg('households');
+    $('vacWhy').innerHTML=(u&&se&&h?'Since the 2014 snapshot McCall added about <b>'+nf(u.abs)+'</b> housing units, including about <b>'+nf(se.abs)+'</b> more seasonal homes. Occupied homes grew by about <b>'+nf(h.abs)+'</b> between ACS 2006–2010 and 2020–2024. The snapshot and ACS use different periods, so compare direction, not exact gaps.':'');
+    $('vacSrc').innerHTML=src([['D',17,'B25002'],['P',7,'B11001']])+snapCite(['units','seasonalUnits']);
   },'vacLine','vac');
-  const gp=chg('pop'),gu=chg('units');
-  $('bridge1').innerHTML=bridge('Land is finite, and how it is used decides how people move across it'+(gu?': with housing stock '+sgnPc(gu.pct)+' since '+Y0+', every new home adds trips that streets, pathways and sidewalks must absorb.':'.')+' Next: how McCall gets around.','FROM LAND TO MOVEMENT');
+  const gu=chg('units');
+  $('bridge1').innerHTML=bridge('Land is finite, and how it is used decides how people move across it'+(gu?': with housing stock '+sgnPc(gu.pct)+' since 2014*, every new home adds trips that streets, pathways and sidewalks must absorb.':'.')+' Next: how McCall gets around.','FROM LAND TO MOVEMENT');
 
   /* ---- Choosing Our Line ---- */
   $('line-stats').innerHTML=grid(LINE);
-  $('line-src').innerHTML=src(['B08301','B08013','B08201']);
+  $('line-src').innerHTML=src([['D',10,'B08303'],['D',10,'B08301'],['P',11,'B25044']])+snapCite(['commuteMin']);
   safe(()=>{
-    const a=val(Y0,'modeAll'),b=val(Y1,'modeAll');if(!a||!b)throw new Error('commute data missing');
-    const cols=[C.navy,C.n40,C.coral,C.yellow,C.orange,C.blue,C.n20];
-    const parts=v=>MODE_NAMES.map((n,i)=>({name:n,v:Math.max(v[i]?v[i].e:0,0),color:cols[i]}));
-    $('pictoCommute').innerHTML='<div class="pictorow"><div class="yr">'+Y0+'</div>'+pictogram(parts(a),20)+'</div><div class="pictorow"><div class="yr">'+Y1+'</div>'+pictogram(parts(b),20)+'</div>';
-    $('pictoLegend').innerHTML=legendHtml(parts(b))+'<span style="color:var(--navy-60)">(shares shown for '+Y1+')</span>';
-    $('pictoSrc').innerHTML=src(['B08301']);
-    $('modeBars').innerHTML=hbars(MODE_NAMES.map((n,i)=>({label:n,a:a[i]&&a[i].e,b:b[i]&&b[i].e})));
-    $('modeLegend').innerHTML=barLegend();
-    $('modeSrc').innerHTML=src(['B08301']);
+    const T1=DOC_TM1;
+    $('line-local').innerHTML=[
+      docCard({icon:'flag',color:C.coral,bg:CORBG,label:'Reported crashes, 2021–2025',val:'218',small:'about 44 a year',take:'One crash was fatal (a pedestrian, 2023), and 5 involved pedestrians and 2 involved bicycles: the places where walking and biking meet traffic deserve the first safety dollars.',cite:'Source: '+T1+', pp. 23–24.'}),
+      docCard({icon:'trend',color:C.orange,bg:ORGBG,label:'Traffic growth to 2050',val:'3%',small:'a year on SH-55, Deinhard, Boydstun',take:'Volumes on McCall\'s main corridors would roughly double by 2050 (1% a year elsewhere), so the land-use pattern decides whether that traffic is spread out or funneled onto a few roads.',cite:'Source: '+T1+', p. 17.'}),
+      docCard({icon:'route',color:C.navy,bg:NAVYBG,label:'Intersections over target',val:'2 of 22',small:'exceed McCall\'s LOS D',take:'Most analyzed intersections work today, but two exceed the City\'s LOS D goal and one exceeds the state\'s LOS E, which points to where capacity or design fixes will be needed first.',cite:'Source: '+T1+', p. 15.'}),
+      docCard({icon:'bike',color:C.blue,bg:BLUEBG,label:'Free transit routes',val:'1 → 5',small:'snapshot vs. today',take:'The 2017 snapshot counted one free flag-stop route; today Treasure Valley Transit runs five free routes, giving more residents a real alternative to driving.',cite:'Sources: '+DOC_SNAP+', p. 21; '+T1+', pp. 27–28.'})
+    ].join('');
+    const sev=[{name:'Property damage only (about 75%)',v:.75,color:C.blue},{name:'Injury (about 24%)',v:.24,color:C.orange},{name:'Fatal (1 crash)',v:.005,color:C.coral}];
+    $('crashDonut').innerHTML='<div class="donut">'+donut(sev,['218','crashes'])+'<div class="yr">2021–2025</div></div>';
+    $('crashLegend').innerHTML=sev.map(p=>'<span><i style="background:'+p.color+'"></i>'+esc(p.name)+'</span>').join('');
+    $('crashSrc').innerHTML=docSrc(T1,'pp. 23–24','Shares are approximate as published in the memo.');
+    $('crashBars').innerHTML=simpleBars([{label:'Fixed object / off-road',v:.29},{label:'Angle / turning',v:.23},{label:'Rear-end',v:.17},{label:'All other types',v:.31}],C.orange,'pct');
+    $('crashWhy').innerHTML='<b>40%</b> (87) of crashes happened at intersections, and <b>77%</b> of those were at stop-controlled intersections (15% at signals): intersection design, not just road width, shapes safety.';
+    $('crashBarsSrc').innerHTML=docSrc(T1,'pp. 23–24','"All other types" is the remainder of the percentages published in the memo.');
+    $('thenNow').innerHTML='<div class="tn"><div class="h">Measure</div><div class="h">2017 plan snapshot</div><div class="h">2026 transportation memo</div>'+
+      '<div class="r">Transit</div><div>One free, fixed flag-stop route, 7am to 7pm daily<small>'+DOC_SNAP+', p. 21</small></div><div>Five routes, all free (Red, Green, Blue, Gold)<small>TM#1, pp. 27–28</small></div>'+
+      '<div class="r">Roads</div><div>42 miles paved and 9 unpaved (Area of Impact); about $1.6M a year for maintenance<small>Snapshot, p. 19</small></div><div>About 50 miles of City streets plowed; pavement condition rated "stable to good"<small>TM#1, p. 20</small></div>'+
+      '<div class="r">Walking and biking</div><div>5.5 miles of sidewalk, 109 miles of pathways and 46 miles of trails (Area of Impact)<small>Snapshot, pp. 19, 24</small></div><div>Networks expanded since 2017 (1st St reconstruction, Davis Rd bike lanes, Deinhard Ln and Wooley Ave pathways); no pedestrian or bicycle counting program yet<small>TM#1, p. 30</small></div>'+
+      '</div><p class="why" style="--c:var(--orange)">Mileages are not directly comparable (the snapshot counts the Area of Impact; the memo describes City facilities), so read this as direction of travel, not exact change.</p>';
+  },'line-local','lineLocal');
+  safe(()=>{
+    const b=val(Y1,'timeAll');if(!b)throw new Error('commute data missing');
+    const names=['Work from home','Under 10 min','10–14 min','15 min or more'];
+    const t=val(Y1,'wfh'),s0=val(Y1,'shortCommute'),s10=val(Y1,'timeAll');
+    const wfh=b[8].e,u10=b[0].e,m1014=b[1].e,m15=Math.max(1-wfh-u10-m1014,0);
+    const parts=[{name:'Work from home',v:wfh,color:C.blue},{name:'Under 10 minutes',v:u10,color:C.yellow},{name:'10–14 minutes',v:m1014,color:C.orange},{name:'15 minutes or more',v:m15,color:C.coral}];
+    $('pictoCommute').innerHTML='<div class="pictorow"><div class="yr">2024</div>'+pictogram(parts,20)+'</div>';
+    $('pictoLegend').innerHTML=legendHtml(parts);
+    $('pictoSrc').innerHTML=src([['D',10,'B08303'],['D',10,'B08301']],'Work from home is workers 16+ minus those reporting a travel time.');
+    const rows=arrRows('timeAll',['Under 10 min','10–14 min','15–19 min','20–24 min','25–34 min','35–44 min','45–59 min','60+ min','Work from home']);
+    $('timeBars').innerHTML=hbars(rows,{color:C.orange,al:'United States',bl:'McCall'});
+    $('timeLegend').innerHTML=barLegend('United States','McCall',C.orange);
+    $('timeSrc').innerHTML=src([['D',10,'B08303']]);
   },'pictoCommute','commute');
   safe(()=>{
-    $('commuteLine').innerHTML='<div class="chartwrap">'+lineChart({series:[{name:'Average commute',color:C.orange,pts:series('commuteMin')}],fmt:v=>v.toFixed(0)+' min',yMin:0,h:240,aria:'Average commute in minutes by ACS release'})+'</div>';
-    $('commuteSrc').innerHTML=src(['B08013','B08301'],'Average = aggregate travel time ÷ workers who commute (excludes people working from home).');
-    $('wfhLine').innerHTML='<div class="chartwrap">'+lineChart({series:[{name:'Work from home',color:C.blue,pts:series('wfh',100)}],fmt:v=>v.toFixed(0)+'%',yMin:0,h:240,aria:'Share of workers working from home by ACS release'})+'</div>';
-    $('wfhSrc').innerHTML=src(['B08301']);
+    const cm=chg('commuteMin'),usm=RAW[2024].meanTT.us;
+    $('commuteLine').innerHTML='<div class="chartwrap">'+lineChart({series:[{name:'Average commute',color:C.orange,pts:series('commuteMin')}],fmt:v=>v.toFixed(0)+' min',yMin:0,h:240,baseline:usm,baselineLabel:'U.S. average '+usm+' min',R:50,endLabel:p=>p.y.toFixed(1),aria:'Average commute in minutes'})+'</div>';
+    $('commuteWhy').innerHTML=cm?'The average McCall commute is <b>'+cm.b.e.toFixed(1)+' minutes</b>, about a third of the national average ('+usm+'). Short trips are a land-use asset: they make walking, biking and local transit realistic.':'';
+    $('commuteSrc').innerHTML=src([['D',10,'B08013']])+snapCite(['commuteMin']);
+    const rows=[{label:'Work in the county where they live',a:us('sameCounty'),b:v24('sameCounty')},{label:'Work outside the county',a:us('sameCounty')!=null?1-us('sameCounty'):null,b:1-v24('sameCounty')}];
+    $('countyBars').innerHTML=hbars(rows,{color:C.navy,al:'United States',bl:'McCall'});
+    $('countyLegend').innerHTML=barLegend('United States','McCall',C.navy);
+    $('countyWhy').innerHTML='Nearly all McCall workers have jobs in Valley County, so local streets and downtown, not long regional commutes, carry most work trips.';
+    $('countySrc').innerHTML=src([['D',10,'B08007']]);
   },'commuteLine','commuteLines');
   const wc=chg('wfh');
-  $('bridge2').innerHTML=bridge((wc&&wc.sig&&wc.up?'With '+pc(wc.b.e,0)+' of workers at home, more of life happens in neighborhoods. ':'')+'Streets and pathways connect people to housing, work and services. Next: who lives here and what they need.','FROM MOVEMENT TO NEIGHBORS');
+  $('bridge2').innerHTML=bridge((wc?'With about '+pc(wc.b.e,0)+' of workers at home, more of life happens in neighborhoods. ':'')+'Streets and pathways connect people to housing, work and services. Next: who lives here and what they need.','FROM MOVEMENT TO NEIGHBORS');
 
   /* ---- The Confluence ---- */
   $('conf-stats').innerHTML=grid(CONF);
-  $('conf-src').innerHTML=src(['B25010','B25003','B25070','B01001','B15003']);
+  $('conf-src').innerHTML=src([['P',10,'B25077'],['P',9,'B25064'],['P',9,'B25091'],['P',10,'B25003'],['P',5,'B17001'],['P',6,'B17010'],['D',15,'B15003']])+snapCite(['ownerShare','bachelors']);
+  const burden=(id,kind,legend,why,srcId,whoLabel)=>{
+    const rb=chg(id,'acs');if(!rb)throw new Error('burden data missing');
+    const mk=v=>[{name:'Spend 30%+ of income on '+kind,v:v.e,color:C.coral},{name:'Spend less than 30%',v:1-v.e,color:C.navy}];
+    $('picto'+srcId).innerHTML='<div class="pictorow"><div class="yr">2010</div>'+pictogram(mk(rb.a),10,'house')+'</div><div class="pictorow"><div class="yr">2024</div>'+pictogram(mk(rb.b),10,'house')+'</div>';
+    $(legend).innerHTML=legendHtml(mk(rb.b));
+    return rb;
+  };
   safe(()=>{
-    const a=val(Y0,'ageAll'),b=val(Y1,'ageAll');if(!a||!b)throw new Error('age data missing');
-    $('ageCols').innerHTML='<div class="chartwrap">'+columns(AGE.map(g=>g[0]),a.map(v=>v&&v.e),b.map(v=>v&&v.e),C.coral)+'</div>';
-    $('ageLegend').innerHTML=barLegend(C.coral);
-    const o=chg('over65'),y=chg('under18');
-    $('ageWhy').innerHTML=(y&&o?'Residents under 18 are <b>'+pc(y.b.e,0)+'</b> of McCall and those 65+ are <b>'+pc(o.b.e,0)+'</b>. The age mix tells the plan whether to lean toward schools and parks, senior housing and services, or both.':'');
-    $('ageSrc').innerHTML=src(['B01001']);
-  },'ageCols','age');
-  safe(()=>{
-    const rb=chg('rentBurden');if(!rb)throw new Error('rent burden data missing');
-    const mk=v=>[{name:'Spend 30%+ of income on rent',v:v.e,color:C.coral},{name:'Spend less than 30%',v:1-v.e,color:C.navy}];
-    $('pictoRent').innerHTML='<div class="pictorow"><div class="yr">'+Y0+'</div>'+pictogram(mk(rb.a),10,'house')+'</div><div class="pictorow"><div class="yr">'+Y1+'</div>'+pictogram(mk(rb.b),10,'house')+'</div>';
-    $('rentLegend').innerHTML=legendHtml(mk(rb.b));
-    const n=val(Y1,'rentBurdenN');
-    $('rentWhy').innerHTML='About <b>'+pc(rb.b.e,0)+'</b> of renting households'+(n?' (roughly '+nf(n.e)+')':'')+' are cost-burdened. Rents and wages set whether the people who run McCall can stay.';
-    $('rentSrc').innerHTML=src(['B25070'],'Excludes renter households for which the Census cannot compute rent as a share of income.');
+    const rb=burden('rentBurden','rent','rentLegend','rentWhy','Rent');
+    const n=val(Y1,'rentB');
+    $('rentWhy').innerHTML='About <b>'+pc(rb.b.e,0)+'</b> of renting households are cost-burdened, versus '+pc(rb.a.e,0)+' in 2010 and '+pc(us('rentBurden'),0)+' nationally. Renting is relatively affordable here, but only about 490 households rent at all.';
+    $('rentSrc').innerHTML=src([['P',9,'B25070']],'Excludes renter households for which the Census cannot compute rent as a share of income. Small sample: margins of error are wide.');
   },'pictoRent','rent');
   safe(()=>{
+    const mb=burden('mortBurden','housing','mortLegend','mortWhy','Mort');
+    $('mortWhy').innerHTML='About <b>'+pc(mb.b.e,0)+'</b> of homeowners with a mortgage spend 30% or more of income on housing, up from '+pc(mb.a.e,0)+' in 2010 (U.S.: '+pc(us('mortBurden'),0)+'). Many owners bought into rising costs, which affects who can afford to stay.';
+    $('mortSrc').innerHTML=src([['P',9,'B25091']],'Owner households with a mortgage only. Small sample: margins of error are wide.');
+  },'pictoMort','mort');
+  safe(()=>{
     const ser=[{name:'Home value ÷ household income',color:C.coral,pts:series('afford')}];
-    $('affLine').innerHTML='<div class="chartwrap">'+lineChart({series:ser,fmt:v=>v.toFixed(0)+'×',yMin:0,h:250,aria:'Ratio of median home value to median household income by ACS release'})+'</div>';
-    const af=chg('afford');
+    $('affLine').innerHTML='<div class="chartwrap">'+lineChart({series:ser,fmt:v=>v.toFixed(0)+'×',yMin:0,h:250,R:50,endLabel:p=>p.y.toFixed(1)+'×',aria:'Ratio of median home value to median household income'})+'</div>';
+    const af=chg('afford','acs');
     const v=af?af.b.e:null,tier=v==null?'':v<=3?'within the range the Demographia survey calls "affordable" (3.0 or below).':v<=4?'in the Demographia survey\'s "moderately unaffordable" band (3.1 to 4.0).':v<=5?'in the Demographia survey\'s "seriously unaffordable" band (4.1 to 5.0).':'above 5.0, which the Demographia survey classes as "severely unaffordable."';
-    $('affWhy').innerHTML=af?'A typical McCall home costs <b>'+af.b.e.toFixed(1)+'×</b> the median household\'s annual income ('+af.a.e.toFixed(1)+'× in '+Y0+'). That is '+tier:'';
-    $('affSrc').innerHTML=src(['B25077','B19013'],'Benchmark bands: <a href="https://www.demographia.com/" target="_blank" rel="noopener">Demographia International Housing Affordability</a> "median multiple" (median home price ÷ median household income).');
+    $('affWhy').innerHTML=af?'A typical McCall home costs <b>'+af.b.e.toFixed(1)+'×</b> the median household\'s annual income ('+af.a.e.toFixed(1)+'× in 2010). That is '+tier:'';
+    $('affSrc').innerHTML=src([['P',10,'B25077'],['P',7,'B19013']],'Both values in 2025 dollars. Benchmark bands: <a href="https://www.demographia.com/" target="_blank" rel="noopener">Demographia International Housing Affordability</a> "median multiple".');
   },'affLine','aff');
   safe(()=>{
-    const a=val(Y0,'eduAll'),b=val(Y1,'eduAll');if(!a||!b)throw new Error('education data missing');
-    $('eduBars').innerHTML=hbars(EDU.map((e,i)=>({label:e[0],a:a[i]&&a[i].e,b:b[i]&&b[i].e})),{color:C.coral});
-    $('eduLegend').innerHTML=barLegend(C.coral);
-    $('eduSrc').innerHTML=src(['B15003']);
+    const a=val(Y0,'ownerShare'),b=val(Y1,'ownerShare');if(!a||!b)throw new Error('tenure data missing');
+    const mk=(v,yr)=>'<div class="donut">'+donut([{name:'Own',v:v.e,color:C.navy},{name:'Rent',v:1-v.e,color:C.coral}],[pc(v.e,0),'own'])+'<div class="yr">'+yr+'</div></div>';
+    $('tenure').innerHTML=mk(a,'2010')+mk({e:SNAP.ownerShare.e},'2014*')+mk(b,'2024');
+    $('tenureLegend').innerHTML='<span><i style="background:'+C.navy+'"></i>Own</span><span><i style="background:'+C.coral+'"></i>Rent</span>';
+    $('tenureSrc').innerHTML=src([['P',10,'B25003']],'2010 and 2024 shares are computed from the renter and household counts in the workbook.')+snapCite(['ownerShare']);
+  },'tenure','tenure');
+  safe(()=>{
+    const b=val(Y1,'povAge');if(!b)throw new Error('poverty data missing');
+    const rows=[{label:'All residents',a:us('poverty'),b:v24('poverty')},{label:'Under 18',a:RAW[2024].povU18.us,b:b[0].e},{label:'65 and over',a:RAW[2024].pov65.us,b:b[1].e}];
+    $('povBars').innerHTML=hbars(rows,{color:C.navy,al:'United States',bl:'McCall'});
+    $('povLegend').innerHTML=barLegend('United States','McCall',C.navy);
+    $('povWhy').innerHTML='About <b>'+pc(b[1].e,0)+'</b> of residents 65 and over and <b>'+pc(b[0].e,0)+'</b> of children live below the poverty line. Fixed incomes and seasonal wages make housing cost and nearby services especially important for these groups. Margins of error are wide.';
+    $('povSrc').innerHTML=src([['D',12,'B17001']]);
+  },'povBars','pov');
+  safe(()=>{
+    const rows=arrRows('eduAll',['No high school diploma','Associate degree',"Bachelor's degree or higher",'  of which graduate / professional']);
+    $('eduBars').innerHTML=hbars(rows,{color:C.coral,al:'United States',bl:'McCall'});
+    $('eduLegend').innerHTML=barLegend('United States','McCall',C.coral);
+    $('eduSrc').innerHTML=src([['D',15,'B15003']]);
   },'eduBars','edu');
   $('bridge3').innerHTML=bridge('Homes and services only work if the people in them can earn a living through every season. Next: the year-round economy.','FROM NEIGHBORS TO LIVELIHOODS');
 
   /* ---- Running All Year ---- */
   $('econ-stats').innerHTML=grid(ECON);
-  $('econ-src').innerHTML=src(['B23025','B19301','C24050']);
+  $('econ-src').innerHTML=src([['P',7,'B19013'],['D',11,'B19301'],['D',14,'B19051'],['P',8,'B23025'],['D',8,'C24050']]);
   safe(()=>{
-    const chk=val(Y1,'indCheck'),chk0=val(Y0,'indCheck');
-    if((chk&&Math.abs(chk.e)>5)||(chk0&&Math.abs(chk0.e)>5))throw new Error('industry categories did not sum to the total; chart withheld rather than risk a mislabeled bar');
-    const a=val(Y0,'indAll'),b=val(Y1,'indAll');if(!a||!b)throw new Error('industry data missing');
-    const rows=IND.map((m,i)=>({label:m[0],a:a[i]&&a[i].e,b:b[i]&&b[i].e})).sort((p,q)=>(q.b||0)-(p.b||0));
-    $('indBars').innerHTML=hbars(rows,{color:'var(--yellow)'});
-    $('indLegend').innerHTML=barLegend('var(--yellow)');
-    const top=rows[0],tr=chg('tourism');
-    $('indWhy').innerHTML='<b>'+esc(top.label)+'</b> is the largest industry for McCall residents at '+(top.b*100).toFixed(1)+'%'+(tr?', and recreation, lodging and food service employs '+pc(tr.b.e,0)+'.':'.')+' A balance of visitor-serving and year-round employers is what keeps downtown commercial space active in every season.';
-    $('indSrc').innerHTML=src(['C24050']);
+    const rows=arrRows('indAll',IND.map(i=>i[0]));
+        const rs=rows.sort((p,q)=>(q.b||0)-(p.b||0));
+    $('indBars').innerHTML=hbars(rs,{color:'var(--yellow)',al:'United States',bl:'McCall'});
+    $('indLegend').innerHTML=barLegend('United States','McCall','var(--yellow)');
+    const top=rs[0],tr=chg('tourism');
+    $('indWhy').innerHTML='<b>'+esc(top.label)+'</b> is the largest industry for McCall residents at '+(top.b*100).toFixed(1)+'% (U.S.: '+(top.a*100).toFixed(1)+'%)'+(tr?', and arts, recreation, lodging and food service employs '+pc(tr.b.e,0)+'.':'.')+' Government, health and schools make McCall\'s resident economy unusually year-round; visitor-serving work shapes the seasonal swings.';
+    $('indSrc').innerHTML=src([['D',8,'C24050']],'Employed residents, where they live. Several categories are small, so margins of error are wide.');
   },'indBars','ind');
   safe(()=>{
-    const a=val(Y0,'incAll'),b=val(Y1,'incAll');if(!a||!b)throw new Error('income distribution missing');
-    $('incCols').innerHTML='<div class="chartwrap">'+columns(INC.map(i=>i[0]),a.map(v=>v&&v.e),b.map(v=>v&&v.e),C.yellow)+'</div>';
-    $('incLegend').innerHTML=barLegend(C.yellow);
-    $('incSrc').innerHTML=src(['B19001'],'Income brackets are nominal dollars of each release year.');
+    const b=val(Y1,'incAll');if(!b)throw new Error('income distribution missing');
+    const a=MET.incAll.f({g:c=>{const v=RAW[2024][c];return v&&v.us!=null?{e:v.us,m:0}:null;}});
+    $('incCols').innerHTML='<div class="chartwrap">'+columns(INCB.map(i=>i[0]),(a||[]).map(v=>v&&v.e),b.map(v=>v&&v.e),C.yellow,'United States','McCall')+'</div>';
+    $('incLegend').innerHTML=barLegend('United States','McCall',C.yellow);
+    $('incWhy').innerHTML='McCall has more households in the middle ($35k–$75k) and fewer in the $75k–$150k range than the nation, with a Gini coefficient of '+RAW[2024].gini.e.toFixed(2)+' (U.S. '+RAW[2024].gini.us.toFixed(2)+'). Incomes cluster below what a $694,000 median home requires.';
+    $('incSrc').innerHTML=src([['D',11,'B19001']],'Income brackets in 2024 dollars.');
   },'incCols','inc');
   safe(()=>{
-    $('unempLine').innerHTML='<div class="chartwrap">'+lineChart({series:[{name:'Unemployment rate',color:C.navy,pts:series('unemployment',100)}],fmt:v=>v.toFixed(0)+'%',yMin:0,h:250,aria:'Unemployment rate by ACS release'})+'</div>';
-    $('unempSrc').innerHTML=src(['B23025']);
-  },'unempLine','unemp');
+    const rows=arrRows('earnAll',['Earnings from work','Social Security','Retirement income']);
+    $('earnBars').innerHTML=hbars(rows,{color:C.coral,al:'United States',bl:'McCall'});
+    $('earnLegend').innerHTML=barLegend('United States','McCall',C.coral);
+    $('earnWhy').innerHTML='More McCall households receive Social Security (<b>'+pc(rows[1].b,0)+'</b>) than earn wages (<b>'+pc(rows[0].b,0)+'</b>). A retiree-heavy economy makes year-round services, health care and housing for people on fixed incomes as important as seasonal jobs.';
+    $('earnSrc').innerHTML=src([['D',14,'B19051']]);
+  },'earnBars','earn');
   $('bridge4').innerHTML=bridge('Land, movement, neighbors and livelihoods are one system. The numbers above are the baseline the plan\'s goals and actions will be measured against.','PUTTING IT TOGETHER');
 
   /* ---- Tee Up ---- */
   safe(()=>{
-    const s=chg('seasonalShare'),w=chg('walkBike'),r=chg('rentBurden'),t=chg('tourism');
+    const s=chg('seasonalShare'),w=chg('shortCommute'),r=chg('mortBurden'),t=chg('tourism');
     const T=[
-      {c:C.blue,h:'Reading the Water',ind:'Develop-vs-protect land inventory',acs:s?'ACS context: <b>'+pc(s.b.e,0)+'</b> of homes are seasonal or occasional-use.':''},
-      {c:C.orange,h:'Choosing Our Line',ind:'Connected network miles and gaps closed',acs:w?'ACS context: <b>'+pc(w.b.e,0)+'</b> of workers already walk or bike to work.':''},
-      {c:C.coral,h:'The Confluence',ind:'Housing pipeline, capacity and park access',acs:r?'ACS context: <b>'+pc(r.b.e,0)+'</b> of renters are cost-burdened.':''},
-      {c:'#d99a00',h:'Running All Year',ind:'Commercial vacancy and ground-floor activation',acs:t?'ACS context: <b>'+pc(t.b.e,0)+'</b> of employed residents work in recreation, lodging and food service.':''}
+      {c:C.blue,h:'Reading the Water',ind:'Develop-vs-protect land inventory',acs:s?'Data context: <b>'+pc(s.b.e,0)+'</b> of homes are seasonal or occasional-use.':''},
+      {c:C.orange,h:'Choosing Our Line',ind:'Connected network miles and gaps closed',acs:w?'Data context: <b>'+pc(w.b.e,0)+'</b> of workers already commute under 10 minutes.':''},
+      {c:C.coral,h:'The Confluence',ind:'Housing pipeline, capacity and park access',acs:r?'Data context: <b>'+pc(r.b.e,0)+'</b> of homeowners with a mortgage are cost-burdened.':''},
+      {c:'#d99a00',h:'Running All Year',ind:'Commercial vacancy and ground-floor activation',acs:t?'Data context: <b>'+pc(t.b.e,0)+'</b> of employed residents work in arts, recreation, lodging and food service.':''}
     ];
     $('tee').innerHTML=T.map(i=>'<div class="panel" style="--c:'+i.c+'"><h4>'+i.h+'</h4><div class="li"><b>Lead indicator:</b> '+i.ind+'</div><div class="li">'+i.acs+'</div></div>').join('');
   },'tee','tee');
 }
 
-/* ================= TOOLTIP ================= */
+/* ===== local-document card ===== */
+function docCard(o){
+  return '<article class="stat" style="--c:'+o.color+';--bg:'+o.bg+'"><div class="stat-top"><span class="ico">'+ico(o.icon)+'</span><h4>'+o.label+'</h4></div><div class="stat-val">'+o.val+(o.small?'<small>'+o.small+'</small>':'')+'</div>'+(o.cmp?'<div class="cmp">'+o.cmp+'</div>':'')+'<p class="take">'+o.take+'</p><p class="src" style="margin-top:4px;border:0;padding:0;font-size:13.5px">'+o.cite+'</p></article>';
+}
+
+/* ===== tooltip ===== */
 (function(){
   const tip=$('tip');
   const show=(t,x,y)=>{tip.textContent=t;tip.style.opacity=1;const r=tip.getBoundingClientRect();tip.style.left=Math.min(x+14,innerWidth-r.width-10)+'px';tip.style.top=Math.max(y-r.height-12,8)+'px';};
@@ -873,30 +999,9 @@ function render(){
   document.addEventListener('touchstart',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el){const t=e.touches[0];show(el.getAttribute('data-tip'),t.clientX,t.clientY);}else tip.style.opacity=0;},{passive:true});
 })();
 
-/* ================= BOOT ================= */
-async function boot(){
-  const banner=$('banner');
-  try{
-    Y1=await findLatest();
-    const years=[];for(let y=Y0;y<=Y1;y++)years.push(y);
-    const results=await Promise.all(years.map(async y=>{
-      try{return[y,await fetchYear(y,(y===Y0||y===Y1)?FULL_CODES:TREND_CODES)];}
-      catch(e){if(y===Y0||y===Y1)throw e;console.warn('Skipping ACS '+y,e);return[y,null];}
-    }));
-    results.forEach(([y,raw])=>{if(raw){RAW[y]=raw;YEARS.push(y);}});
-    render();
-    try{const k=['pop','medAge','households','mhi','mhv','rent','poverty','ownerShare','seasonalShare','driveAlone','walkBike','wfh','commuteMin','employed'];
-      const row=id=>{const a=val(Y0,id),b=val(Y1,id);return{metric:id,[Y0]:a&&a.e,[Y1]:b&&b.e,['±'+Y1]:b&&b.m};};
-      console.info('McCall ACS self-check (compare with data.census.gov):');console.table(k.map(row));}catch(e){}
-  }catch(err){
-    console.error(err);
-    banner.innerHTML='<div class="banner"><b>The dashboard could not load data from the U.S. Census Bureau API.</b> '+esc(err.message)+' This page needs an internet connection and a browser that allows requests to <code>api.census.gov</code>. If you are rate-limited, add a free key to <code>CFG.apiKey</code> (<a href="https://api.census.gov/data/key_signup.html" target="_blank" rel="noopener">request one here</a>). You can also check the raw data directly: <a href="https://api.census.gov/data/2024/acs/acs5/profile?get=NAME,DP05_0001E&for=place:48790&in=state:16" target="_blank" rel="noopener">API test link</a>.</div>';
-    $('tiles').innerHTML='';
-    $('vintageLabel').textContent='ACS data unavailable';
-  }
-}
-boot();
+try{render();}catch(err){console.error(err);$('banner').innerHTML='<div class="banner"><b>The dashboard could not be drawn.</b> '+esc(err.message)+'</div>';}
 })();
+
 </script>
 </body>
 </html>
